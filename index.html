@@ -1,397 +1,785 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NIKHILFX — Creative Editor & Team Lead</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>Nikhil | Video Editor Portfolio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-dark: #05070d;
-      --accent-blue: #0077ff;
-      --accent-glow: #00a2ff;
+      --bg-light: #e6f2ef;
+      --bg-radial: radial-gradient(circle at 50% 45%, #f5fbf9 0%, #d4e8e3 100%);
+      --teal-dark: #103b37;
+      --teal-mid: #286660;
+      --teal-accent: #3a8b82;
+      --white: #ffffff;
+      --grid-line: rgba(16, 59, 55, 0.12);
     }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
-      background-color: var(--bg-dark);
-      color: #ffffff;
       font-family: 'Inter', sans-serif;
-      overflow-x: hidden;
+      background: var(--bg-radial);
+      color: var(--teal-dark);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      user-select: none;
     }
-    .font-display {
-      font-family: 'Syne', sans-serif;
+
+    /* Subtle Studio Grid Lines */
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
     }
-    /* Infinite Marquee Animation */
-    @keyframes marquee {
-      0% { transform: translateX(0%); }
-      100% { transform: translateX(-50%); }
-    }
-    @keyframes marquee-reverse {
-      0% { transform: translateX(-50%); }
-      100% { transform: translateX(0%); }
-    }
-    .animate-marquee {
-      display: flex;
-      width: max-content;
-      animation: marquee 18s linear infinite;
-    }
-    .animate-marquee-reverse {
-      display: flex;
-      width: max-content;
-      animation: marquee-reverse 22s linear infinite;
-    }
-    /* Folder Tab Shape from Video */
-    .folder-card {
-      position: relative;
-      border-radius: 14px;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
-    }
-    .folder-card::before {
-      content: '';
+    .grid-v-left {
       position: absolute;
-      top: -12px;
+      left: 16%;
+      top: 0;
+      bottom: 0;
+      border-left: 1px dashed var(--grid-line);
+    }
+    .grid-v-right {
+      position: absolute;
+      right: 16%;
+      top: 0;
+      bottom: 0;
+      border-right: 1px dashed var(--grid-line);
+    }
+    .grid-h-top {
+      position: absolute;
+      top: 32%;
       left: 0;
-      width: 42%;
-      height: 14px;
-      background: inherit;
-      border-top-left-radius: 10px;
-      border-top-right-radius: 14px;
+      right: 0;
+      border-top: 1px dashed var(--grid-line);
     }
-    .folder-card:hover {
-      transform: translateY(-8px);
-      box-shadow: 0 20px 40px rgba(0, 119, 255, 0.25);
+    .grid-h-bottom {
+      position: absolute;
+      bottom: 32%;
+      left: 0;
+      right: 0;
+      border-bottom: 1px dashed var(--grid-line);
     }
-    /* Hero Blue Radial Glow */
-    .hero-glow {
-      background: radial-gradient(circle at 50% 45%, rgba(0, 119, 255, 0.55) 0%, rgba(0, 60, 160, 0.2) 45%, rgba(5, 7, 13, 1) 75%);
+
+    /* Corner HUD Labels */
+    .hud {
+      position: fixed;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      z-index: 50;
+      opacity: 0.75;
+      transition: color 0.5s ease;
+    }
+    .hud-tl { top: 24px; left: 28px; text-transform: lowercase; font-size: 13px; }
+    .hud-tr { top: 24px; right: 28px; }
+    .hud-bl { bottom: 24px; left: 28px; }
+    .hud-br { bottom: 24px; right: 28px; }
+
+    /* Scene Container */
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+      padding: 20px;
+    }
+
+    .scene.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* ================= SCENE 1: HELLO. ================= */
+    .hello-box {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 12px 24px;
+      border: 1.5px solid transparent;
+      transition: border-color 0.3s ease, background 0.3s ease;
+    }
+    .hello-box.selected {
+      border-color: var(--teal-mid);
+      background: rgba(40, 102, 96, 0.08);
+    }
+    .hello-text {
+      font-size: clamp(4rem, 13vw, 9.5rem);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: var(--teal-dark);
+    }
+    .typing-caret {
+      width: 5px;
+      height: clamp(3.8rem, 12vw, 8.8rem);
+      background: var(--teal-dark);
+      margin-left: 6px;
+      animation: blink 0.8s infinite;
+    }
+    .cursor-badge {
+      position: absolute;
+      bottom: -28px;
+      right: -36px;
+      background: var(--teal-dark);
+      color: var(--white);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      box-shadow: 0 6px 18px rgba(16, 59, 55, 0.25);
+      transform: translate(20px, 20px);
+      opacity: 0;
+      transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cursor-badge.show {
+      transform: translate(0, 0);
+      opacity: 1;
+    }
+
+    /* ================= SCENE 2: HERO PORTRAIT & NAME ================= */
+    .hero-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* User Photo Layer */
+    .portrait-container {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%) scale(0.95);
+      height: 84vh;
+      max-height: 760px;
+      width: auto;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 0.9s ease, transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .portrait-container.reveal {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+    .portrait-container img {
+      height: 100%;
+      width: auto;
+      max-width: 92vw;
+      object-fit: contain;
+      object-position: bottom center;
+      filter: contrast(1.12) drop-shadow(0 20px 40px rgba(16, 59, 55, 0.25));
+    }
+
+    /* Foreground & Overlap Typography */
+    .hero-name-group {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      transform: translateY(15px);
+      opacity: 0;
+      transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .hero-name-group.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    .im-label {
+      display: block;
+      text-align: left;
+      font-size: clamp(1rem, 2.2vw, 1.5rem);
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      margin-bottom: -10px;
+      padding-left: 6px;
+      color: var(--teal-dark);
+    }
+    .big-name {
+      font-size: clamp(4.2rem, 15vw, 11.5rem);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 0.92;
+      color: var(--teal-dark);
+      text-shadow: 0 4px 24px rgba(230, 242, 239, 0.65);
+    }
+    .role-subtag {
+      margin-top: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(11px, 1.3vw, 14px);
+      letter-spacing: 0.25em;
+      font-weight: 600;
+      color: var(--teal-dark);
+      background: rgba(230, 242, 239, 0.85);
+      padding: 6px 14px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    /* Role Wipe Block (VIDEO EDITOR) */
+    .role-wipe-box {
+      position: absolute;
+      z-index: 4;
+      text-align: center;
+      opacity: 0;
+      transform: scale(0.92);
+      transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .role-wipe-box.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .role-wipe-title {
+      font-size: clamp(3rem, 10vw, 7.5rem);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      color: var(--teal-dark);
+      text-shadow: 0 8px 30px rgba(230, 242, 239, 0.9);
+    }
+    .role-wipe-title span {
+      display: block;
+      color: var(--white);
+      -webkit-text-stroke: 2px var(--teal-dark);
+    }
+
+    /* ================= SCENE 3: TOGGLE MODE ================= */
+    .scene-dark {
+      background: var(--teal-dark);
+      color: var(--white);
+    }
+    .toggle-caption {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.25em;
+      opacity: 0.7;
+      margin-bottom: 24px;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .toggle-state {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      letter-spacing: 0.15em;
+      opacity: 0.5;
+      transition: opacity 0.3s;
+    }
+    .toggle-state.active-label { opacity: 1; font-weight: 600; }
+
+    .switch-pill {
+      width: 170px;
+      height: 86px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 8px;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.4s ease;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .switch-pill.on {
+      background: var(--teal-accent);
+    }
+    .switch-knob {
+      width: 68px;
+      height: 68px;
+      background: var(--white);
+      border-radius: 50%;
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+    .switch-pill.on .switch-knob {
+      transform: translateX(84px);
+    }
+    .toggle-headline {
+      margin-top: 32px;
+      font-size: clamp(1.8rem, 4.5vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    /* ================= SCENE 4: SERVICES SLIDER ================= */
+    .scene-teal {
+      background: #27635d;
+      color: var(--white);
+    }
+    .slide-counter {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      letter-spacing: 0.25em;
+      opacity: 0.75;
+      margin-bottom: 16px;
+    }
+    .service-title {
+      font-size: clamp(2.2rem, 6vw, 4.8rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      text-align: center;
+      transition: transform 0.4s ease, opacity 0.4s ease;
+    }
+    .service-title strong {
+      font-weight: 800;
+      border-bottom: 3px solid rgba(255, 255, 255, 0.6);
+      padding-bottom: 4px;
+    }
+
+    /* ================= SCENE 5: HOW I WORK PIPELINE ================= */
+    .work-header {
+      position: absolute;
+      top: 14%;
+      left: 16%;
+      font-size: clamp(1.3rem, 2.5vw, 2rem);
+      font-weight: 500;
+    }
+    .pipeline {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      max-width: 92vw;
+    }
+    .pipe-step {
+      padding: 16px 34px;
+      border-radius: 999px;
+      border: 2px solid var(--teal-mid);
+      font-size: clamp(1rem, 2.2vw, 1.5rem);
+      font-weight: 700;
+      color: var(--teal-dark);
+      background: rgba(255, 255, 255, 0.6);
+      transition: all 0.4s ease;
+    }
+    .pipe-step.current {
+      background: var(--teal-mid);
+      color: var(--white);
+      transform: scale(1.08);
+      box-shadow: 0 12px 28px rgba(16, 59, 55, 0.22);
+    }
+    .pipe-arrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      color: var(--teal-mid);
+      font-weight: bold;
+    }
+
+    /* ================= SCENE 6: SUMMARY & OUTRO ================= */
+    .outro-card {
+      width: min(920px, 90vw);
+    }
+    .outro-name {
+      font-size: clamp(3.5rem, 10vw, 7.5rem);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+    }
+    .outro-divider {
+      height: 2px;
+      background: var(--teal-dark);
+      margin: 16px 0;
+      width: 100%;
+    }
+    .outro-role-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .outro-role {
+      font-size: clamp(1.2rem, 2.8vw, 2rem);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .outro-skills {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      opacity: 0.75;
+      margin-top: 10px;
+    }
+    .outro-footer-row {
+      margin-top: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .avail-badge {
+      background: var(--teal-mid);
+      color: var(--white);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      letter-spacing: 0.12em;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .avail-dot {
+      width: 8px;
+      height: 8px;
+      background: #4ade80;
+      border-radius: 50%;
+    }
+    .outro-tagline {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(1.3rem, 3vw, 2.1rem);
+      color: var(--teal-dark);
+    }
+
+    /* Bottom Replay / Scene Controls */
+    .controls {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: flex;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(8px);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(16, 59, 55, 0.15);
+    }
+    .ctrl-btn {
+      background: transparent;
+      border: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--teal-dark);
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .ctrl-btn:hover, .ctrl-btn.active {
+      background: var(--teal-dark);
+      color: var(--white);
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
     }
   </style>
 </head>
-<body class="antialiased selection:bg-blue-600 selection:text-white">
+<body>
 
-  <!-- TOP NAVBAR -->
-  <header class="fixed top-0 left-0 right-0 z-50 backdrop-blur-md bg-[#05070d]/70 border-b border-white/5">
-    <div class="max-w-7xl mx-auto px-5 py-4 flex items-center justify-between">
-      <a href="#" class="font-display text-xl tracking-widest font-extrabold text-white">
-        NIKHIL<span class="text-blue-500">FX</span>
-      </a>
-      <nav class="hidden md:flex items-center gap-8 text-xs uppercase tracking-widest text-gray-300">
-        <a href="#about" class="hover:text-white transition">About</a>
-        <a href="#services" class="hover:text-white transition">Services</a>
-        <a href="#why" class="hover:text-white transition">Why Us</a>
-        <a href="#work" class="hover:text-white transition">Work</a>
-      </nav>
-      <a href="#contact" class="px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-500 text-xs font-semibold uppercase tracking-wider transition shadow-lg shadow-blue-600/30">
-        Start a Project
-      </a>
-    </div>
-  </header>
+  <!-- Background Grid -->
+  <div class="grid-overlay">
+    <div class="grid-v-left"></div>
+    <div class="grid-v-right"></div>
+    <div class="grid-h-top"></div>
+    <div class="grid-h-bottom"></div>
+  </div>
 
-  <!-- HERO SECTION -->
-  <section class="relative min-h-screen pt-24 pb-10 flex flex-col justify-between hero-glow overflow-hidden">
-    <!-- Top Sub-labels -->
-    <div class="max-w-7xl mx-auto w-full px-5 flex justify-between items-start text-[10px] sm:text-xs uppercase tracking-[0.2em] text-blue-200/80 z-10">
-      <div>
-        <p>CRAFTING</p>
-        <p>VISUAL</p>
-        <p>EXPERIENCES</p>
+  <!-- Corner HUD -->
+  <div class="hud hud-tl" id="hud-tl">@nikhilfx</div>
+  <div class="hud hud-tr" id="hud-tr">VIDEO EDITOR — VFX</div>
+  <div class="hud hud-bl" id="hud-bl">00:00:01</div>
+  <div class="hud hud-br" id="hud-br">PORTFOLIO · 2026</div>
+
+  <main class="stage">
+
+    <!-- SCENE 1: HELLO. -->
+    <section class="scene active" id="scene-1">
+      <div class="hello-box" id="hello-box">
+        <span class="hello-text" id="hello-text"></span>
+        <span class="typing-caret" id="typing-caret"></span>
+        <div class="cursor-badge" id="cursor-badge">Nikhil</div>
       </div>
-      <div class="text-right">
-        <p>VIDEO EDITING</p>
-        <p>TEAM MANAGEMENT</p>
-        <p>CONTENT GROWTH</p>
-      </div>
-    </div>
+    </section>
 
-    <!-- Center Portrait + Giant Kinetic Text -->
-    <div class="relative flex items-center justify-center my-auto py-8">
-      <!-- Giant Scrolling Background Text -->
-      <div class="absolute inset-0 flex items-center overflow-hidden pointer-events-none select-none opacity-95">
-        <div class="animate-marquee font-display font-extrabold text-[4.5rem] sm:text-[7.5rem] md:text-[10rem] uppercase tracking-tight whitespace-nowrap text-white">
-          <span>EDITING &nbsp;★&nbsp; CREATIVITY &nbsp;★&nbsp; GROWTH &nbsp;★&nbsp; </span>
-          <span>EDITING &nbsp;★&nbsp; CREATIVITY &nbsp;★&nbsp; GROWTH &nbsp;★&nbsp; </span>
+    <!-- SCENE 2: I'M NIKHIL + PHOTO + VIDEO EDITOR -->
+    <section class="scene" id="scene-2">
+      <div class="hero-wrapper">
+        <div class="portrait-container" id="portrait-container">
+          <img src="https://raw.githubusercontent.com/nikkuanu/Nikhil-hub/main/1795953824167.png" alt="Nikhil Video Editor" id="user-photo" />
+        </div>
+
+        <div class="hero-name-group" id="hero-name-group">
+          <span class="im-label">I'M</span>
+          <h1 class="big-name">NIKHIL</h1>
+          <div class="role-subtag">VIDEO EDITOR · MOTION & REELS</div>
+        </div>
+
+        <div class="role-wipe-box" id="role-wipe-box">
+          <div class="role-wipe-title">
+            VIDEO
+            <span>EDITOR</span>
+          </div>
         </div>
       </div>
+    </section>
 
-      <!-- Portrait Cutout / Frame -->
-      <div class="relative z-10 w-64 h-80 sm:w-80 sm:h-96 md:w-96 md:h-[28rem] rounded-2xl overflow-hidden border border-blue-400/30 shadow-[0_0_60px_rgba(0,119,255,0.45)] bg-gradient-to-b from-blue-900/40 to-[#05070d]">
-        <img 
-          id="hero-photo"
-          src="Screenshot_2026-11-08-14-42-33-957_com.google.android.apps.photos.jpg" 
-          onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80'"
-          alt="Nikhil Portrait" 
-          class="w-full h-full object-cover object-top"
-        />
-        <div class="absolute inset-0 bg-gradient-to-t from-[#05070d] via-transparent to-transparent"></div>
-        <div class="absolute bottom-3 left-0 right-0 text-center">
-          <span class="px-3 py-1 rounded-full bg-blue-600/80 backdrop-blur-md text-[10px] uppercase tracking-widest font-semibold">
-            Nikhil • Class 10 Creator
-          </span>
+    <!-- SCENE 3: INTERACTIVE EDITING MODE TOGGLE -->
+    <section class="scene scene-dark" id="scene-3">
+      <div class="toggle-caption">TOGGLE / CREATIVE CUT MODE</div>
+      <div class="toggle-row">
+        <span class="toggle-state active-label" id="label-off">RAW</span>
+        <div class="switch-pill" id="switch-pill" onclick="toggleEditMode()">
+          <div class="switch-knob"></div>
         </div>
+        <span class="toggle-state" id="label-on">GRADED</span>
       </div>
-    </div>
+      <h2 class="toggle-headline" id="toggle-headline">Not just cuts. Pure storytelling.</h2>
+    </section>
 
-    <!-- Bottom Stat Badges + Ticker Bar -->
-    <div class="relative z-10 max-w-7xl mx-auto w-full px-5">
-      <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
-        <div class="px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 backdrop-blur-md">
-          <p class="font-display text-xl sm:text-2xl font-extrabold text-white">10+</p>
-          <p class="text-[10px] uppercase tracking-widest text-gray-400">Editors & Managers</p>
-        </div>
-        <div class="px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 backdrop-blur-md text-right">
-          <p class="font-display text-xl sm:text-2xl font-extrabold text-blue-400">200+</p>
-          <p class="text-[10px] uppercase tracking-widest text-gray-400">High-Retention Edits</p>
-        </div>
+    <!-- SCENE 4: WHAT I EDIT -->
+    <section class="scene scene-teal" id="scene-4">
+      <div class="slide-counter" id="slide-counter">01 / 04</div>
+      <h2 class="service-title" id="service-title">Editing <strong>Viral Reels</strong></h2>
+    </section>
+
+    <!-- SCENE 5: WORKFLOW PIPELINE -->
+    <section class="scene" id="scene-5">
+      <div class="work-header">How I edit</div>
+      <div class="pipeline">
+        <div class="pipe-step current" id="step-0">Rough Cut</div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step" id="step-1">VFX & Sync</div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step" id="step-2">Color Grade</div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step" id="step-3">Export 4K</div>
       </div>
+    </section>
 
-      <!-- Bottom Scrolling Strip -->
-      <div class="py-3 border-y border-white/10 overflow-hidden bg-black/40 backdrop-blur-sm">
-        <div class="animate-marquee-reverse text-xs uppercase tracking-[0.25em] text-blue-300 font-medium">
-          <span>200+ DELIVERIES &nbsp;•&nbsp; 99% POSITIVE CLIENT REVIEWS &nbsp;•&nbsp; DEDICATED EDITING & MANAGEMENT TEAM &nbsp;•&nbsp; VIRAL REELS & YOUTUBE EDITS &nbsp;•&nbsp; </span>
-          <span>200+ DELIVERIES &nbsp;•&nbsp; 99% POSITIVE CLIENT REVIEWS &nbsp;•&nbsp; DEDICATED EDITING & MANAGEMENT TEAM &nbsp;•&nbsp; VIRAL REELS & YOUTUBE EDITS &nbsp;•&nbsp; </span>
+    <!-- SCENE 6: FINAL PORTFOLIO CARD -->
+    <section class="scene" id="scene-6">
+      <div class="outro-card">
+        <h2 class="outro-name">NIKHIL.</h2>
+        <div class="outro-divider"></div>
+        <div class="outro-role-row">
+          <span class="outro-role">VIDEO EDITOR</span>
+          <span class="outro-role">REELS · YT · VFX</span>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ABOUT ME SECTION -->
-  <section id="about" class="py-20 md:py-28 px-5 max-w-6xl mx-auto">
-    <div class="flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-blue-400 mb-8">
-      <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-      <span>About Me</span>
-    </div>
-
-    <div class="grid md:grid-cols-12 gap-10 items-center">
-      <!-- Left Photo Card -->
-      <div class="md:col-span-5">
-        <div class="relative rounded-2xl overflow-hidden border border-white/10 bg-blue-950/20 aspect-[4/5] shadow-2xl">
-          <img 
-            src="Screenshot_2026-11-08-14-42-33-957_com.google.android.apps.photos.jpg" 
-            onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80'"
-            alt="Nikhil" 
-            class="w-full h-full object-cover object-top"
-          />
-          <div class="absolute inset-0 bg-gradient-to-t from-[#05070d] via-transparent to-blue-600/10"></div>
+        <div class="outro-skills">
+          CAPCUT PRO &nbsp;·&nbsp; PREMIERE &nbsp;·&nbsp; MOTION GRAPHICS &nbsp;·&nbsp; SOUND DESIGN &nbsp;·&nbsp; COLOR GRADING
         </div>
-      </div>
-
-      <!-- Right Bio Copy -->
-      <div class="md:col-span-7 space-y-6">
-        <h2 class="text-2xl sm:text-3xl md:text-4xl font-light leading-snug text-gray-200">
-          I'm <strong class="font-bold text-white">NIKHIL</strong>, a <strong class="font-semibold text-white">Class 10 student</strong>, <strong class="font-semibold text-blue-400">Lead Video Editor</strong>, and <strong class="font-semibold text-white">Creative Team Leader</strong> with a strong passion for turning raw footage into high-impact visual stories.
-        </h2>
-        <p class="text-gray-400 text-base sm:text-lg leading-relaxed">
-          Alongside my studies, I lead a skilled team of editors and project managers who handle everything from fast-paced reels and YouTube videos to full social media management—ensuring every project is delivered on time with top-tier quality.
-        </p>
-
-        <div class="pt-4 flex flex-wrap items-center gap-4">
-          <a href="#contact" class="px-6 py-3.5 rounded-full bg-blue-600 hover:bg-blue-500 text-xs font-bold uppercase tracking-widest transition flex items-center gap-2 shadow-lg shadow-blue-600/30">
-            Start a Project <span>→</span>
+        <div class="outro-footer-row">
+          <a href="#contact" class="avail-badge" onclick="replayAll(); return false;">
+            <span class="avail-dot"></span> AVAILABLE FOR EDITS · REPLAY ↻
           </a>
-          <a href="#services" class="px-6 py-3.5 rounded-full border border-white/15 hover:border-white/40 text-xs font-semibold uppercase tracking-widest transition">
-            View My Services →
-          </a>
+          <div class="outro-tagline">Let's make your frames unforgettable.</div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Kinetic Skill Ticker -->
-    <div class="mt-20 py-4 border-y border-white/10 overflow-hidden">
-      <div class="animate-marquee font-display text-sm sm:text-base uppercase tracking-[0.2em] text-gray-400">
-        <span>VIDEO EDITING &nbsp;•&nbsp; MOTION GRAPHICS &nbsp;•&nbsp; TEAM MANAGEMENT &nbsp;•&nbsp; CONTENT STRATEGY &nbsp;•&nbsp; </span>
-        <span>VIDEO EDITING &nbsp;•&nbsp; MOTION GRAPHICS &nbsp;•&nbsp; TEAM MANAGEMENT &nbsp;•&nbsp; CONTENT STRATEGY &nbsp;•&nbsp; </span>
-      </div>
-    </div>
-  </section>
+  </main>
 
-  <!-- WHAT I DO (FOLDER CARDS GRID) -->
-  <section id="services" class="py-20 px-5 max-w-6xl mx-auto">
-    <div class="text-center mb-16">
-      <p class="text-xs uppercase tracking-[0.25em] text-blue-400 mb-3">● What We Do ●</p>
-      <h2 class="font-display text-4xl sm:text-6xl font-extrabold uppercase tracking-tight">
-        What I <span class="text-blue-500">Do</span>
-      </h2>
-    </div>
-
-    <!-- 6 Folder Cards matching video style -->
-    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10 pt-4">
-      <!-- Card 1 -->
-      <div class="folder-card bg-[#e5e7eb] text-[#05070d] p-7">
-        <span class="text-xs font-bold opacity-60">01</span>
-        <h3 class="font-display text-xl font-extrabold uppercase mt-6 mb-2">High-Retention Video Editing</h3>
-        <p class="text-xs text-gray-700 leading-relaxed">Crisp cuts, sound design, captions, and pacing built to hook viewers from the first second.</p>
-      </div>
-
-      <!-- Card 2 -->
-      <div class="folder-card bg-[#0077ff] text-white p-7">
-        <span class="text-xs font-bold opacity-75">02</span>
-        <h3 class="font-display text-xl font-extrabold uppercase mt-6 mb-2">Reels & Shorts Production</h3>
-        <p class="text-xs text-blue-100 leading-relaxed">Viral short-form edits engineered for Instagram Reels and YouTube Shorts algorithms.</p>
-      </div>
-
-      <!-- Card 3 -->
-      <div class="folder-card bg-[#e5e7eb] text-[#05070d] p-7">
-        <span class="text-xs font-bold opacity-60">03</span>
-        <h3 class="font-display text-xl font-extrabold uppercase mt-6 mb-2">Dedicated Team Management</h3>
-        <p class="text-xs text-gray-700 leading-relaxed">My trained team of editors and managers handles bulk uploads, revisions, and scheduling seamlessly.</p>
-      </div>
-
-      <!-- Card 4 -->
-      <div class="folder-card bg-[#0055cc] text-white p-7">
-        <span class="text-xs font-bold opacity-75">04</span>
-        <h3 class="font-display text-xl font-extrabold uppercase mt-6 mb-2">YouTube Long-Form & Thumbnails</h3>
-        <p class="text-xs text-blue-100 leading-relaxed">Story-driven long-form edits paired with high-CTR thumbnails and visual branding.</p>
-      </div>
-
-      <!-- Card 5 -->
-      <div class="folder-card bg-[#e5e7eb] text-[#05070d] p-7">
-        <span class="text-xs font-bold opacity-60">05</span>
-        <h3 class="font-display text-xl font-extrabold uppercase mt-6 mb-2">Color Grading & Sound FX</h3>
-        <p class="text-xs text-gray-700 leading-relaxed">Cinematic color tones and layered audio mixing that give your content a studio-level feel.</p>
-      </div>
-
-      <!-- Card 6 -->
-      <div class="folder-card bg-[#0077ff] text-white p-7">
-        <span class="text-xs font-bold opacity-75">06</span>
-        <h3 class="font-display text-xl font-extrabold uppercase mt-6 mb-2">Creator Brand Growth</h3>
-        <p class="text-xs text-blue-100 leading-relaxed">Consistent content pipelines managed end-to-end so creators can focus purely on recording.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- WHY WORK WITH ME SECTION -->
-  <section id="why" class="py-24 px-5 bg-[#080b14] border-y border-white/5">
-    <div class="max-w-5xl mx-auto text-center">
-      <p class="text-xs uppercase tracking-[0.3em] text-blue-400 mb-6">Why Work With Me</p>
-      
-      <div class="space-y-4 my-10">
-        <h3 class="font-display text-4xl sm:text-6xl md:text-7xl font-extrabold uppercase tracking-tight text-white">
-          PRECISION.
-        </h3>
-        <h3 class="font-display text-4xl sm:text-6xl md:text-7xl font-extrabold lowercase tracking-tight text-blue-500">
-          creativity.
-        </h3>
-        <h3 class="font-display text-4xl sm:text-6xl md:text-7xl font-extrabold uppercase tracking-tight text-white">
-          TEAMWORK.
-        </h3>
-      </div>
-
-      <p class="max-w-2xl mx-auto text-gray-400 text-base sm:text-lg leading-relaxed mt-8">
-        Great content doesn't happen by accident. Even while balancing Class 10, I combine sharp personal editing instincts with a reliable team of editors and managers—so you get speed, consistency, and standout visuals every single time.
-      </p>
-    </div>
-  </section>
-
-  <!-- WHAT I'VE BEEN WORKING ON (4 BLUE CARDS) -->
-  <section id="work" class="py-24 px-5 max-w-6xl mx-auto">
-    <div class="text-center mb-14">
-      <p class="text-xs uppercase tracking-[0.25em] text-blue-400 mb-2">Portfolio Showcase</p>
-      <h2 class="font-display text-3xl sm:text-5xl font-extrabold uppercase">
-        What We've Been <span class="text-blue-500">Working On</span>
-      </h2>
-    </div>
-
-    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-      <div class="folder-card bg-[#0077ff] p-6 min-h-[210px] flex flex-col justify-between">
-        <span class="text-xs uppercase tracking-widest text-blue-200">01 / Reels</span>
-        <div>
-          <h4 class="font-display text-lg font-extrabold uppercase">Viral Creator Edits</h4>
-          <p class="text-xs text-blue-100 mt-1">Dynamic captions, zooms & SFX</p>
-        </div>
-      </div>
-
-      <div class="folder-card bg-[#0066dd] p-6 min-h-[210px] flex flex-col justify-between">
-        <span class="text-xs uppercase tracking-widest text-blue-200">02 / Management</span>
-        <div>
-          <h4 class="font-display text-lg font-extrabold uppercase">Channel Operations</h4>
-          <p class="text-xs text-blue-100 mt-1">End-to-end team workflow</p>
-        </div>
-      </div>
-
-      <div class="folder-card bg-[#0077ff] p-6 min-h-[210px] flex flex-col justify-between">
-        <span class="text-xs uppercase tracking-widest text-blue-200">03 / Visuals</span>
-        <div>
-          <h4 class="font-display text-lg font-extrabold uppercase">Photo & Banner Design</h4>
-          <p class="text-xs text-blue-100 mt-1">Stylized portraits & posters</p>
-        </div>
-      </div>
-
-      <div class="folder-card bg-[#0055cc] p-6 min-h-[210px] flex flex-col justify-between">
-        <span class="text-xs uppercase tracking-widest text-blue-200">04 / YouTube</span>
-        <div>
-          <h4 class="font-display text-lg font-extrabold uppercase">Storytelling Cuts</h4>
-          <p class="text-xs text-blue-100 mt-1">High-retention pacing & music</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- CONTACT SECTION (MATCHING VIDEO OUTRO) -->
-  <footer id="contact" class="pt-20 pb-12 px-5 border-t border-white/10 bg-[#04060b]">
-    <div class="max-w-6xl mx-auto grid md:grid-cols-12 gap-12 items-start">
-      <!-- Left Big Headline -->
-      <div class="md:col-span-5">
-        <h2 class="font-display text-5xl sm:text-6xl font-extrabold uppercase leading-none tracking-tight">
-          LET'S<br/>
-          GET IN<br/>
-          <span class="text-blue-500">TOUCH<span class="inline-block w-3 h-3 rounded-full bg-blue-500 ml-1"></span></span>
-        </h2>
-        <p class="text-gray-400 text-sm mt-6">
-          Need a dedicated editor or a complete editing & management team for your brand? Send a message below.
-        </p>
-      </div>
-
-      <!-- Right Contact Form -->
-      <div class="md:col-span-7">
-        <form onsubmit="handleSubmit(event)" class="space-y-5">
-          <div class="grid sm:grid-cols-2 gap-5">
-            <div>
-              <label class="block text-[10px] uppercase tracking-widest text-gray-400 mb-2">Full Name</label>
-              <input type="text" required placeholder="Your name" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500" />
-            </div>
-            <div>
-              <label class="block text-[10px] uppercase tracking-widest text-gray-400 mb-2">Phone / WhatsApp</label>
-              <input type="tel" placeholder="+91 00000 00000" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500" />
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-[10px] uppercase tracking-widest text-gray-400 mb-2">Email Address</label>
-            <input type="email" required placeholder="you@example.com" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500" />
-          </div>
-
-          <div>
-            <label class="block text-[10px] uppercase tracking-widest text-gray-400 mb-2">Project Details</label>
-            <textarea rows="3" required placeholder="Tell Nikhil & team about your editing project..." class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500"></textarea>
-          </div>
-
-          <button type="submit" class="px-8 py-3.5 rounded-full bg-blue-600 hover:bg-blue-500 text-xs font-bold uppercase tracking-widest transition shadow-lg shadow-blue-600/30">
-            Send Message →
-          </button>
-          <p id="form-status" class="text-xs text-blue-400 hidden pt-1">Message sent! Nikhil's team will reach out shortly.</p>
-        </form>
-      </div>
-    </div>
-
-    <!-- Bottom Footer Meta -->
-    <div class="max-w-6xl mx-auto mt-16 pt-8 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-gray-500">
-      <div>
-        <span class="uppercase tracking-widest text-gray-400">Based in</span> • Andhra Pradesh, India (Available Worldwide)
-      </div>
-      <div>
-        © 2026 <strong class="text-white">NIKHILFX</strong>. All rights reserved.
-      </div>
-    </div>
-  </footer>
+  <!-- Quick Scene Switcher -->
+  <nav class="controls">
+    <button class="ctrl-btn active" onclick="jumpTo(1)">01 Intro</button>
+    <button class="ctrl-btn" onclick="jumpTo(2)">02 Nikhil</button>
+    <button class="ctrl-btn" onclick="jumpTo(3)">03 Mode</button>
+    <button class="ctrl-btn" onclick="jumpTo(4)">04 Services</button>
+    <button class="ctrl-btn" onclick="jumpTo(5)">05 Workflow</button>
+    <button class="ctrl-btn" onclick="jumpTo(6)">06 Outro</button>
+  </nav>
 
   <script>
-    function handleSubmit(e) {
-      e.preventDefault();
-      document.getElementById('form-status').classList.remove('hidden');
-      e.target.reset();
+    const scenes = [1, 2, 3, 4, 5, 6];
+    let timers = [];
+    let currentScene = 1;
+
+    function clearAllTimers() {
+      timers.forEach(t => clearTimeout(t));
+      timers = [];
     }
+
+    function updateHudColor(isDark) {
+      const color = isDark ? '#ffffff' : '#103b37';
+      document.querySelectorAll('.hud').forEach(el => el.style.color = color);
+    }
+
+    function setActiveScene(num) {
+      currentScene = num;
+      scenes.forEach(s => {
+        document.getElementById(`scene-${s}`).classList.toggle('active', s === num);
+      });
+      document.querySelectorAll('.ctrl-btn').forEach((btn, idx) => {
+        btn.classList.toggle('active', idx + 1 === num);
+      });
+      updateHudColor(num === 3 || num === 4);
+    }
+
+    // Scene 1: Type "HELLO."
+    function runScene1() {
+      setActiveScene(1);
+      const word = "HELLO.";
+      const textEl = document.getElementById('hello-text');
+      const boxEl = document.getElementById('hello-box');
+      const badgeEl = document.getElementById('cursor-badge');
+      textEl.textContent = "";
+      boxEl.classList.remove('selected');
+      badgeEl.classList.remove('show');
+
+      word.split('').forEach((char, i) => {
+        timers.push(setTimeout(() => {
+          textEl.textContent += char;
+        }, i * 160));
+      });
+
+      timers.push(setTimeout(() => {
+        boxEl.classList.add('selected');
+        badgeEl.classList.add('show');
+      }, 1150));
+
+      timers.push(setTimeout(() => runScene2(), 2400));
+    }
+
+    // Scene 2: Nikhil Photo + Name + Video Editor Wipe
+    function runScene2() {
+      setActiveScene(2);
+      const portrait = document.getElementById('portrait-container');
+      const nameGroup = document.getElementById('hero-name-group');
+      const roleWipe = document.getElementById('role-wipe-box');
+
+      portrait.classList.remove('reveal');
+      nameGroup.classList.remove('show');
+      roleWipe.classList.remove('show');
+
+      timers.push(setTimeout(() => portrait.classList.add('reveal'), 150));
+      timers.push(setTimeout(() => nameGroup.classList.add('show'), 450));
+
+      timers.push(setTimeout(() => {
+        nameGroup.classList.remove('show');
+        roleWipe.classList.add('show');
+      }, 2400));
+
+      timers.push(setTimeout(() => runScene3(), 4400));
+    }
+
+    // Scene 3: Toggle Switch
+    let editModeOn = false;
+    function toggleEditMode(forceState) {
+      editModeOn = typeof forceState === 'boolean' ? forceState : !editModeOn;
+      const pill = document.getElementById('switch-pill');
+      const headline = document.getElementById('toggle-headline');
+      const offLbl = document.getElementById('label-off');
+      const onLbl = document.getElementById('label-on');
+
+      pill.classList.toggle('on', editModeOn);
+      offLbl.classList.toggle('active-label', !editModeOn);
+      onLbl.classList.toggle('active-label', editModeOn);
+      headline.textContent = editModeOn
+        ? "Cinematic pacing & clean VFX."
+        : "Not just cuts. Pure storytelling.";
+    }
+
+    function runScene3() {
+      setActiveScene(3);
+      toggleEditMode(false);
+      timers.push(setTimeout(() => toggleEditMode(true), 1000));
+      timers.push(setTimeout(() => runScene4(), 2600));
+    }
+
+    // Scene 4: Services Carousel
+    function runScene4() {
+      setActiveScene(4);
+      const services = [
+        { num: "01 / 04", html: "Editing <strong>Viral Reels</strong>" },
+        { num: "02 / 04", html: "Crafting <strong>YouTube Videos</strong>" },
+        { num: "03 / 04", html: "Adding <strong>Motion & VFX</strong>" },
+        { num: "04 / 04", html: "Mastering <strong>Sound & Color</strong>" }
+      ];
+      const counterEl = document.getElementById('slide-counter');
+      const titleEl = document.getElementById('service-title');
+
+      services.forEach((item, idx) => {
+        timers.push(setTimeout(() => {
+          counterEl.textContent = item.num;
+          titleEl.innerHTML = item.html;
+        }, idx * 750));
+      });
+
+      timers.push(setTimeout(() => runScene5(), 3200));
+    }
+
+    // Scene 5: Workflow Steps
+    function runScene5() {
+      setActiveScene(5);
+      for (let i = 0; i < 4; i++) {
+        timers.push(setTimeout(() => {
+          for (let j = 0; j < 4; j++) {
+            document.getElementById(`step-${j}`).classList.toggle('current', j === i);
+          }
+        }, i * 650));
+      }
+      timers.push(setTimeout(() => runScene6(), 2900));
+    }
+
+    // Scene 6: Final Card
+    function runScene6() {
+      setActiveScene(6);
+    }
+
+    function jumpTo(sceneNum) {
+      clearAllTimers();
+      if (sceneNum === 1) runScene1();
+      if (sceneNum === 2) runScene2();
+      if (sceneNum === 3) runScene3();
+      if (sceneNum === 4) runScene4();
+      if (sceneNum === 5) runScene5();
+      if (sceneNum === 6) runScene6();
+    }
+
+    function replayAll() {
+      jumpTo(1);
+    }
+
+    // Live Timecode in Bottom Left HUD
+    let seconds = 1;
+    setInterval(() => {
+      seconds++;
+      const hrs = String(Math.floor(seconds / 3600)).padStart(2, '0');
+      const mins = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+      const secs = String(seconds % 60).padStart(2, '0');
+      document.getElementById('hud-bl').textContent = `${hrs}:${mins}:${secs}`;
+    }, 1000);
+
+    // Start animation on load
+    window.addEventListener('DOMContentLoaded', runScene1);
   </script>
 </body>
 </html>
