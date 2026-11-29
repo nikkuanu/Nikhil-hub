@@ -3,34 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Ruler Studio v4 — Auction Drama Scenes, Voices & Channel Control</title>
+  <title>AI Ruler Studio v7 — Auto-Character Detection, Actions, Voice, SFX & Logo Outro</title>
   <style>
     :root {
-      --bg: #07060b;
-      --panel: #12101a;
-      --panel-2: #1b1726;
-      --border: rgba(250,204,21,0.16);
+      --bg: #05070e;
+      --panel: #0e1424;
+      --panel-2: #162038;
+      --border: rgba(255,255,255,0.1);
       --text: #f8fafc;
-      --muted: #a1a1aa;
-      --gold: #facc15;
-      --amber: #f59e0b;
+      --muted: #94a3b8;
       --cyan: #22d3ee;
+      --gold: #facc15;
       --purple: #a855f7;
       --green: #22c55e;
       --red: #f87171;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, system-ui, -apple-system, sans-serif; }
     body {
-      background: radial-gradient(circle at 20% 10%, #2b1d0e 0%, var(--bg) 70%);
+      background: radial-gradient(circle at 15% 15%, #19264a 0%, var(--bg) 72%);
       color: var(--text);
       min-height: 100vh;
     }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
       padding: 14px 18px; border-bottom: 1px solid var(--border);
-      background: rgba(7,6,11,0.94); position: sticky; top: 0; z-index: 20;
+      background: rgba(5,7,14,0.94); position: sticky; top: 0; z-index: 20;
     }
-    header h1 { font-size: 1.06rem; color: var(--gold); }
+    header h1 { font-size: 1.06rem; color: var(--cyan); }
     header p { font-size: 0.73rem; color: var(--muted); }
     .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     input, select, button {
@@ -38,8 +37,8 @@
     }
     input, select { background: var(--panel-2); color: var(--text); }
     button { cursor: pointer; font-weight: 700; }
-    .btn-gold { background: linear-gradient(135deg, var(--gold), var(--amber)); color: #120d02; border: none; }
-    .btn-ghost { background: var(--panel-2); color: var(--gold); }
+    .btn-primary { background: linear-gradient(135deg, var(--cyan), var(--purple)); color: #050811; border: none; }
+    .btn-ghost { background: var(--panel-2); color: var(--cyan); }
     .btn-good { background: rgba(34,197,94,0.16); color: var(--green); border-color: rgba(34,197,94,0.4); }
 
     .kpi-grid {
@@ -51,7 +50,7 @@
     }
     .kpi small { font-size: 0.67rem; color: var(--muted); display: block; }
     .kpi strong { font-size: 1.12rem; display: block; margin-top: 3px; }
-    .kpi span { font-size: 0.69rem; color: var(--gold); display: block; margin-top: 2px; }
+    .kpi span { font-size: 0.69rem; color: var(--cyan); display: block; margin-top: 2px; }
 
     .grid {
       display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 14px; padding: 14px 18px 26px;
@@ -62,17 +61,17 @@
       background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 14px;
       display: flex; flex-direction: column; gap: 11px;
     }
-    .card h2 { font-size: 0.91rem; color: var(--gold); }
+    .card h2 { font-size: 0.91rem; color: var(--cyan); }
 
     .crew { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 8px; }
     .role {
       background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 9px;
       text-align: left; color: var(--text);
     }
-    .role.active { border-color: var(--gold); }
+    .role.active { border-color: var(--cyan); }
     .role b { display: block; font-size: 0.81rem; }
     .role small { display: block; font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
-    .role em { display: block; font-style: normal; font-size: 0.67rem; color: var(--cyan); margin-top: 4px; }
+    .role em { display: block; font-style: normal; font-size: 0.67rem; color: var(--gold); margin-top: 4px; }
 
     .box {
       background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px;
@@ -80,14 +79,9 @@
     }
 
     .form-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; }
-    .file-row {
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-      background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 9px;
-      font-size: 0.75rem; color: var(--muted);
-    }
 
     .preview-wrap {
-      background: #050408; border: 1px solid var(--border); border-radius: 14px;
+      background: #04060c; border: 1px solid var(--border); border-radius: 14px;
       aspect-ratio: 9 / 14; max-height: 440px; overflow: hidden;
       display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative;
     }
@@ -99,8 +93,8 @@
 
     .log { max-height: 150px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
     .log-row {
-      background: var(--panel-2); border-left: 3px solid var(--gold);
-      padding: 7px 9px; border-radius: 8px; font-size: 0.74rem; color: #e4e4e7;
+      background: var(--panel-2); border-left: 3px solid var(--purple);
+      padding: 7px 9px; border-radius: 8px; font-size: 0.74rem; color: #cbd5e1;
     }
   </style>
 </head>
@@ -108,26 +102,30 @@
   <header>
     <div>
       <h1>AI RULER STUDIO</h1>
-      <p>Ruler • Writer • Generator • Poster • Commenter — Luxury Auction & Boss Drama Mode</p>
+      <p>Ruler • Writer • Generator • Poster • Commenter — Auto-Character, Actions, Voice, SFX & Outro</p>
     </div>
     <div class="controls">
-      <select id="styleMode">
-        <option value="Auction Boss Drama">Style: Auction & Boss Drama (Like Reference)</option>
-        <option value="Cartoon Duo Comedy">Style: Cartoon Duo Comedy</option>
-        <option value="Motivational Comeback">Style: Motivational Comeback</option>
-        <option value="Song & Lyric Beat">Style: Song & Beat</option>
+      <input id="topicInput" placeholder="Type Character or Story (e.g. Sheru Bhai, Allu Arjun, Robo)..." style="min-width:210px;" />
+      <select id="actionMode">
+        <option value="story">Actions: All (Walk, Fight, Eat, Drink, Smile, Cry)</option>
+        <option value="walk">Action: Walk</option>
+        <option value="fight">Action: Fight & Fire</option>
+        <option value="eat">Action: Eat</option>
+        <option value="drink">Action: Drink</option>
+        <option value="smile">Action: Smile</option>
+        <option value="cry">Action: Cry</option>
       </select>
-      <select id="langMode">
+      <select id="langSelect">
         <option value="hi-IN">Voice: Hindi (hi-IN)</option>
-        <option value="en-IN">Voice: English India (en-IN)</option>
+        <option value="en-IN">Voice: English (en-IN)</option>
+        <option value="te-IN">Voice: Telugu (te-IN)</option>
       </select>
       <select id="durationSelect">
         <option value="30">30s</option>
-        <option value="60" selected>1 Min (60s)</option>
-        <option value="120">2 Min (120s)</option>
+        <option value="60" selected>60s (1 Min)</option>
+        <option value="120">120s (2 Min)</option>
       </select>
-      <input id="topicInput" placeholder="Prize / Topic (e.g. Royal Crown)" style="min-width:150px;" />
-      <button class="btn-gold" id="genBtn">Generate Video</button>
+      <button class="btn-primary" id="genBtn">Generate Fast</button>
     </div>
   </header>
 
@@ -168,19 +166,12 @@
     <section class="card">
       <h2>1. AI Crew (Tap Any Role)</h2>
       <div class="crew" id="crewGrid"></div>
-      <div class="box" id="roleBox">Ruler directs Writer, Generator, Poster, and Commenter to produce high-retention drama scenes with voice, beat, and your channel logo outro.</div>
+      <div class="box" id="roleBox">Ruler detects whatever character you write in the script (Sheru Bhai, Mass Hero, Cartoon Duo, Robo, or any custom name), gives them their matching character voice and animated actions, adds pop/music/firing SFX, and ends with your channel logo outro.</div>
 
-      <h2>2. Audio Track & Channel Logo Outro</h2>
-      <div class="file-row">
-        <label>Custom Voice / Song MP3/WAV (optional):
-          <input id="audioFileInput" type="file" accept="audio/*" />
-        </label>
-      </div>
-      <div class="file-row">
-        <input id="channelLogoText" placeholder="Channel Name for Outro" value="AIToon Magic" />
-        <label>Channel Logo Image (optional):
-          <input id="logoFileInput" type="file" accept="image/*" />
-        </label>
+      <h2>2. Channel Logo Outro</h2>
+      <div class="form-2">
+        <input id="channelLogoText" placeholder="Channel Name for Outro" value="MY CHANNEL" />
+        <input id="logoFileInput" type="file" accept="image/*" title="Optional Logo Image" />
       </div>
 
       <h2>3. Connect YouTube & Instagram APIs</h2>
@@ -201,39 +192,42 @@
     </section>
 
     <section class="card">
-      <h2>5. Video Preview Beside Crew (Tap Video to Play / Pause)</h2>
+      <h2>5. Video Preview Beside Crew (Tap Video to Play / Pause + Speak)</h2>
       <div class="preview-wrap" id="videoCard">
-        <span class="badge" id="renderBadge">Ready — Multi-Scene + Voice + Logo Outro</span>
+        <span class="badge" id="renderBadge">Ready — Type Any Character & Tap Generate Fast</span>
         <video id="outVideo" controls playsinline></video>
       </div>
-      <div class="box" id="scriptView">Tap "Generate Video" to build a dramatic multi-scene script (Auctioneer, Rival, Boss, and Logo Outro) with spoken voice and beat.</div>
+      <div class="box" id="scriptView">Type any character or topic (for example: "Sheru Bhai", "Allu Arjun style hero", "Motu Patlu duo", or "Cyber Robo") and tap "Generate Fast".</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn-good" id="likeStyleBtn">Good — Create More Like This</button>
-        <a id="downloadLink" class="btn-ghost" style="text-decoration:none;display:none;" download="ai-drama-video.webm">Download Video</a>
-        <button class="btn-gold" id="publishBtn">Log / Publish Video</button>
+        <a id="downloadLink" class="btn-ghost" style="text-decoration:none;display:none;" download="ai-character-video.webm">Download Video</a>
+        <button class="btn-primary" id="publishBtn">Log / Publish Video</button>
       </div>
     </section>
   </main>
 
   <script>
     const crew = [
-      { id: "ruler", name: "Ruler", desc: "Leads crew & locks viral style", state: "Active" },
-      { id: "writer", name: "Writer", desc: "Writes auction/drama hook script", state: "Standby" },
-      { id: "generator", name: "Generator", desc: "Draws multi-scene + voice + outro", state: "Standby" },
+      { id: "ruler", name: "Ruler", desc: "Auto-detects script character & rules", state: "Active" },
+      { id: "writer", name: "Writer", desc: "Writes character lines & action cues", state: "Standby" },
+      { id: "generator", name: "Generator", desc: "Animates character + voice + SFX + logo", state: "Standby" },
       { id: "poster", name: "Poster", desc: "Tracks & publishes videos", state: "0 Posted" },
       { id: "commenter", name: "Commenter", desc: "Replies to comments", state: "0 Replied" }
     ];
 
+    const mixOrder = ["walk", "fight", "eat", "drink", "smile", "cry"];
+
     let selectedRole = "ruler";
-    let postedCount = Number(localStorage.getItem("ai_posted_v4") || "0");
+    let postedCount = Number(localStorage.getItem("ai_posted_v7") || "0");
     let goodCount = 0;
     let badCount = 0;
-    let repliesCount = Number(localStorage.getItem("ai_replies_v4") || "0");
-    let approvedStyle = localStorage.getItem("approved_style_v4") || "";
-    let currentScript = "";
+    let repliesCount = Number(localStorage.getItem("ai_replies_v7") || "0");
+    let approvedTopic = localStorage.getItem("approved_topic_v7") || "";
+    let currentLines = [];
+    let currentLang = "hi-IN";
+    let currentProfile = null;
     let isGenerating = false;
     let logoImg = null;
-    let uploadedAudioUrl = "";
 
     const crewGrid = document.getElementById("crewGrid");
     const roleBox = document.getElementById("roleBox");
@@ -242,10 +236,10 @@
     const renderBadge = document.getElementById("renderBadge");
     const downloadLink = document.getElementById("downloadLink");
 
-    document.getElementById("ytChannel").value = localStorage.getItem("yt_ch_v4") || "";
-    document.getElementById("igUsername").value = localStorage.getItem("ig_user_v4") || "";
-    document.getElementById("igId").value = localStorage.getItem("ig_id_v4") || "";
-    document.getElementById("channelLogoText").value = localStorage.getItem("logo_text_v4") || "AIToon Magic";
+    document.getElementById("ytChannel").value = localStorage.getItem("yt_ch_v7") || "";
+    document.getElementById("igUsername").value = localStorage.getItem("ig_user_v7") || "";
+    document.getElementById("igId").value = localStorage.getItem("ig_id_v7") || "";
+    document.getElementById("channelLogoText").value = localStorage.getItem("logo_text_v7") || "MY CHANNEL";
 
     document.getElementById("logoFileInput").onchange = e => {
       const file = e.target.files?.[0];
@@ -253,16 +247,9 @@
       const img = new Image();
       img.onload = () => {
         logoImg = img;
-        logMsg(`Loaded logo image: ${file.name}`);
+        logMsg(`Loaded channel logo image: ${file.name}`);
       };
       img.src = URL.createObjectURL(file);
-    };
-
-    document.getElementById("audioFileInput").onchange = e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      uploadedAudioUrl = URL.createObjectURL(file);
-      logMsg(`Attached audio/song file: ${file.name}`);
     };
 
     function logMsg(text) {
@@ -302,15 +289,15 @@
 
     function showRoleInfo() {
       const c = crew.find(x => x.id === selectedRole);
-      const pref = approvedStyle ? `Locked style: ${approvedStyle}` : "No locked style yet.";
+      const pref = approvedTopic ? `Locked character/theme: ${approvedTopic}` : "Auto-detecting character from prompt.";
       roleBox.textContent = `${c.name} — ${c.desc}\nStatus: ${c.state}\n${pref}`;
     }
 
     document.getElementById("saveCfgBtn").onclick = () => {
-      localStorage.setItem("yt_ch_v4", document.getElementById("ytChannel").value.trim());
-      localStorage.setItem("ig_user_v4", document.getElementById("igUsername").value.trim());
-      localStorage.setItem("ig_id_v4", document.getElementById("igId").value.trim());
-      localStorage.setItem("logo_text_v4", document.getElementById("channelLogoText").value.trim());
+      localStorage.setItem("yt_ch_v7", document.getElementById("ytChannel").value.trim());
+      localStorage.setItem("ig_user_v7", document.getElementById("igUsername").value.trim());
+      localStorage.setItem("ig_id_v7", document.getElementById("igId").value.trim());
+      localStorage.setItem("logo_text_v7", document.getElementById("channelLogoText").value.trim());
       logMsg("Saved channel IDs and outro name.");
     };
 
@@ -359,88 +346,335 @@
       }
     };
 
-    function buildDramaLines(styleMode, langMode, topic) {
-      const prize = topic.trim() || "Kohinoor Crown";
-      if (styleMode === "Auction Boss Drama") {
-        if (langMode === "hi-IN") {
-          return [
-            `Auctioneer: Kaun kharid sakta hai yeh ${prize}? Koi aur boli lagayega?`,
-            `Rival: Yeh toh gareeb lagta hai, iski kya aukaat?`,
-            `Boss: Dekhte jaao... Million, Billion, Trillion!`,
-            `Auctioneer: Sold! Naya raja aa chuka hai!`
-          ];
-        }
-        return [
-          `Auctioneer: Who can claim the ${prize}? Any final bids?`,
-          `Rival: He looks broke—he can never afford this!`,
-          `Boss: Watch closely... Million, Billion, Trillion!`,
-          `Auctioneer: Sold! A new king just took the stage!`
-        ];
+    // Detect character from user input so the character matches whatever the script is about
+    function detectCharacterProfile(rawTopic) {
+      const text = (rawTopic || "").trim();
+      const lower = text.toLowerCase();
+
+      if (lower.includes("sheru")) {
+        return {
+          name: "SHERU BHAI",
+          shirt: "#f8fafc",
+          skin: "#d99b52",
+          glasses: true,
+          goldChain: true,
+          duo: false,
+          robo: false,
+          pitch: 0.84,
+          rate: 0.96,
+          bgTop: "#3d260c"
+        };
       }
-      return [
-        `Scene 1: Everyone doubted ${prize} was possible today.`,
-        `Scene 2: One bold move changed the entire room.`,
-        `Scene 3: Results spoke louder than every excuse.`,
-        `Scene 4: Subscribe and comment your next move!`
-      ];
+      if (lower.includes("allu") || lower.includes("pushpa") || lower.includes("hero")) {
+        return {
+          name: text.toUpperCase() || "MASS HERO",
+          shirt: "#ef4444",
+          skin: "#d99b52",
+          glasses: true,
+          goldChain: false,
+          duo: false,
+          robo: false,
+          pitch: 0.78,
+          rate: 0.94,
+          bgTop: "#3b1219"
+        };
+      }
+      if (lower.includes("motu") || lower.includes("patlu") || lower.includes("cartoon")) {
+        return {
+          name: text.toUpperCase() || "CARTOON DUO",
+          shirt: "#f59e0b",
+          skin: "#fcd34d",
+          glasses: false,
+          goldChain: false,
+          duo: true,
+          robo: false,
+          pitch: 1.28,
+          rate: 1.08,
+          bgTop: "#132a4a"
+        };
+      }
+      if (lower.includes("robo") || lower.includes("robot")) {
+        return {
+          name: text.toUpperCase() || "CYBER ROBO",
+          shirt: "#22d3ee",
+          skin: "#94a3b8",
+          glasses: false,
+          goldChain: false,
+          duo: false,
+          robo: true,
+          pitch: 0.65,
+          rate: 1.05,
+          bgTop: "#0c2b3d"
+        };
+      }
+      return {
+        name: (text || "STAR HERO").toUpperCase(),
+        shirt: "#38bdf8",
+        skin: "#eab376",
+        glasses: false,
+        goldChain: false,
+        duo: false,
+        robo: false,
+        pitch: 0.95,
+        rate: 1.0,
+        bgTop: "#162447"
+      };
     }
 
-    function speakLine(text, langMode) {
-      if (!("speechSynthesis" in window)) return;
+    function buildCharacterScript(profile, actionMode, langCode) {
+      const charName = profile.name;
+      const list = actionMode === "story" ? mixOrder : [actionMode];
+
+      return list.map(act => {
+        if (langCode === "hi-IN") {
+          const mapHi = {
+            walk: `${charName}: Dekho, ${charName} entry le raha hai—har kadam mein full style!`,
+            fight: `${charName}: Dushman saamne aaya toh ${charName} ka action aur firing shuru!`,
+            eat: `${charName}: Jeet ke baad ${charName} apna favorite khana enjoy kar raha hai!`,
+            drink: `${charName}: Thoda energy drink peete hain aur agle round ke liye ready!`,
+            smile: `${charName}: Jab kaam solid ho toh ${charName} ke chehre par smile aati hai!`,
+            cry: `${charName}: Emotional pal mein bhi ${charName} haar nahi maanta!`
+          };
+          return mapHi[act];
+        }
+        if (langCode === "te-IN") {
+          const mapTe = {
+            walk: `${charName}: Choodu, ${charName} mass walk tho entry isthunnadu!`,
+            fight: `${charName}: Fight start ayithe ${charName} power ela untundo choodandi!`,
+            eat: `${charName}: Gelichina tarvata ${charName} happy ga tintunnadu!`,
+            drink: `${charName}: Energy kosam drink taagi malli ready avuthunnadu!`,
+            smile: `${charName}: Vijayam vachinappudu ${charName} navvu choodandi!`,
+            cry: `${charName}: Kashtam vachina ${charName} venakki taggadu!`
+          };
+          return mapTe[act];
+        }
+        const mapEn = {
+          walk: `${charName}: Watch ${charName} walk in with unstoppable confidence!`,
+          fight: `${charName}: When trouble starts, ${charName} fights back with full power!`,
+          eat: `${charName}: Taking a quick bite to refuel after the big win!`,
+          drink: `${charName}: Refreshing with a cool drink before the next move!`,
+          smile: `${charName}: Smiling big because hard work always pays off!`,
+          cry: `${charName}: Even in emotional moments, ${charName} never gives up!`
+        };
+        return mapEn[act];
+      });
+    }
+
+    function speakLines(lines, profile, langCode) {
+      if (!("speechSynthesis" in window) || !lines.length) return;
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = langMode;
-      u.rate = 0.98;
-      u.pitch = 0.9;
+      const u = new SpeechSynthesisUtterance(lines.join(" "));
+      u.lang = langCode;
+      u.pitch = profile ? profile.pitch : 0.95;
+      u.rate = profile ? profile.rate : 1.0;
       window.speechSynthesis.speak(u);
     }
 
-    async function renderDramaVideo(lines, langMode, totalSec, logoName) {
+    function triggerSfx(audioCtx, dest, kind) {
+      if (!audioCtx || !dest) return;
+      const now = audioCtx.currentTime;
+
+      // Pop sound
+      const popOsc = audioCtx.createOscillator();
+      const popGain = audioCtx.createGain();
+      popOsc.type = "sine";
+      popOsc.frequency.setValueAtTime(250, now);
+      popOsc.frequency.exponentialRampToValueAtTime(700, now + 0.08);
+      popGain.gain.setValueAtTime(0.07, now);
+      popGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+      popOsc.connect(popGain);
+      popGain.connect(dest);
+      popOsc.start(now);
+      popOsc.stop(now + 0.1);
+
+      // Background music note
+      const musOsc = audioCtx.createOscillator();
+      const musGain = audioCtx.createGain();
+      musOsc.type = "triangle";
+      musOsc.frequency.setValueAtTime(kind === "cry" ? 196 : 329.63, now);
+      musGain.gain.setValueAtTime(0.04, now);
+      musGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+      musOsc.connect(musGain);
+      musGain.connect(dest);
+      musOsc.start(now);
+      musOsc.stop(now + 0.3);
+
+      // Firing / action burst
+      if (kind === "fight" || kind === "story") {
+        const bufferSize = Math.floor(audioCtx.sampleRate * 0.11);
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+        const nGain = audioCtx.createGain();
+        nGain.gain.setValueAtTime(0.11, now);
+        nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+        noise.connect(nGain);
+        nGain.connect(dest);
+        noise.start(now);
+      }
+    }
+
+    function drawSingleFigure(ctx, cx, baseY, action, t, profile) {
+      const stride = action === "walk" ? Math.sin(t * 12) * 22 : Math.sin(t * 4) * 6;
+
+      // Legs
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(cx, baseY + 55);
+      ctx.lineTo(cx - stride, baseY + 115);
+      ctx.moveTo(cx, baseY + 55);
+      ctx.lineTo(cx + stride, baseY + 115);
+      ctx.stroke();
+
+      // Outfit / Torso
+      ctx.fillStyle = profile.shirt;
+      ctx.fillRect(cx - 22, baseY, 44, 58);
+
+      // Gold chain if Sheru Bhai
+      if (profile.goldChain) {
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(cx, baseY + 8, 13, 0, Math.PI);
+        ctx.stroke();
+      }
+
+      // Arms
+      ctx.strokeStyle = profile.shirt;
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(cx - 22, baseY + 12);
+      if (action === "eat" || action === "drink") {
+        ctx.lineTo(cx - 10, baseY - 24);
+      } else if (action === "fight") {
+        ctx.lineTo(cx - 52, baseY + 5);
+      } else {
+        ctx.lineTo(cx - 36, baseY + 42 + stride * 0.4);
+      }
+
+      ctx.moveTo(cx + 22, baseY + 12);
+      if (action === "fight") {
+        const reach = 55 + Math.abs(Math.sin(t * 14)) * 35;
+        ctx.lineTo(cx + reach, baseY + 4);
+      } else {
+        ctx.lineTo(cx + 36, baseY + 42 - stride * 0.4);
+      }
+      ctx.stroke();
+
+      if (action === "fight") {
+        ctx.fillStyle = "#fb7185";
+        ctx.font = "bold 20px sans-serif";
+        ctx.fillText("POW! 💥", cx + 78, baseY - 8);
+      }
+
+      if (action === "eat") {
+        ctx.fillStyle = "#fb923c";
+        ctx.beginPath();
+        ctx.arc(cx - 10, baseY - 31, 10, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (action === "drink") {
+        ctx.fillStyle = "#22d3ee";
+        ctx.fillRect(cx - 17, baseY - 44, 15, 21);
+      }
+
+      // Head
+      const headY = baseY - 36;
+      ctx.fillStyle = profile.skin;
+      ctx.beginPath();
+      ctx.arc(cx, headY, 32, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Sunglasses or Eyes
+      if (profile.glasses) {
+        ctx.fillStyle = "#09090b";
+        ctx.fillRect(cx - 24, headY - 12, 20, 10);
+        ctx.fillRect(cx + 4, headY - 12, 20, 10);
+        ctx.fillRect(cx - 4, headY - 10, 8, 3);
+      } else {
+        ctx.fillStyle = profile.robo ? "#22d3ee" : "#0f172a";
+        ctx.beginPath();
+        ctx.arc(cx - 11, headY - 6, 4, 0, Math.PI * 2);
+        ctx.arc(cx + 11, headY - 6, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Mouth (speaking / smiling / crying)
+      if (action === "cry") {
+        ctx.fillStyle = "#38bdf8";
+        const tearY = headY + ((t * 45) % 28);
+        ctx.beginPath();
+        ctx.arc(cx - 12, tearY, 4, 0, Math.PI * 2);
+        ctx.arc(cx + 12, tearY, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx, headY + 18, 10, Math.PI, 0);
+        ctx.stroke();
+      } else {
+        const talkOpen = Math.abs(Math.sin(t * 11)) * 6;
+        ctx.fillStyle = "#7f1d1d";
+        ctx.beginPath();
+        ctx.ellipse(cx, headY + 12, action === "smile" ? 12 : 8, 3 + talkOpen, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawCharacterScene(ctx, profile, action, t, w, h) {
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, profile.bgTop);
+      bg.addColorStop(1, "#060913");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Character title badge at top
+      ctx.fillStyle = "#facc15";
+      ctx.font = "bold 20px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`${profile.name} • ${action.toUpperCase()}`, w / 2, 58);
+
+      // Stage floor
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(0, 440, w, 120);
+
+      const walkX = action === "walk" ? ((t * 95) % (w - 150)) + 75 : w / 2;
+      const bounce = Math.abs(Math.sin(t * 10)) * 11;
+      const baseY = 330 - bounce;
+
+      if (profile.duo) {
+        drawSingleFigure(ctx, walkX - 52, baseY, action, t, profile);
+        drawSingleFigure(ctx, walkX + 52, baseY, action, t + 0.4, { ...profile, shirt: "#3b82f6" });
+      } else {
+        drawSingleFigure(ctx, walkX, baseY, action, t, profile);
+      }
+    }
+
+    async function renderCharacterVideo(lines, profile, actionMode, langCode, totalSec, logoName) {
       const canvas = document.createElement("canvas");
-      canvas.width = 540;
-      canvas.height = 840;
+      canvas.width = 480;
+      canvas.height = 720;
       const ctx = canvas.getContext("2d");
 
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       const audioCtx = AudioCtx ? new AudioCtx() : null;
       const dest = audioCtx ? audioCtx.createMediaStreamDestination() : null;
 
-      let beatTimer = null;
-      let bgAudioEl = null;
-
+      let sfxTimer = null;
       if (audioCtx && dest) {
         if (audioCtx.state === "suspended") await audioCtx.resume();
-        if (uploadedAudioUrl) {
-          bgAudioEl = new Audio(uploadedAudioUrl);
-          bgAudioEl.loop = true;
-          const src = audioCtx.createMediaElementSource(bgAudioEl);
-          src.connect(dest);
-          src.connect(audioCtx.destination);
-          bgAudioEl.play().catch(() => {});
-        } else {
-          const bass = [146.83, 174.61, 196.0, 220.0];
-          let idx = 0;
-          beatTimer = setInterval(() => {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = "sawtooth";
-            osc.frequency.value = bass[idx % bass.length];
-            gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.35);
-            osc.connect(gain);
-            gain.connect(dest);
-            osc.start();
-            osc.stop(audioCtx.currentTime + 0.36);
-            idx++;
-          }, 450);
-        }
+        sfxTimer = setInterval(() => {
+          triggerSfx(audioCtx, dest, actionMode);
+        }, 780);
       }
 
-      if (!uploadedAudioUrl) {
-        speakLine(lines.join(" "), langMode);
-      }
+      speakLines(lines, profile, langCode);
 
-      const canvasStream = canvas.captureStream(24);
+      const canvasStream = canvas.captureStream(15);
       const tracks = [...canvasStream.getVideoTracks()];
       if (dest) tracks.push(...dest.stream.getAudioTracks());
       const recorder = new MediaRecorder(new MediaStream(tracks));
@@ -449,11 +683,12 @@
 
       const start = performance.now();
       const outroStart = Math.max(4, totalSec - 4);
+      const actionsList = actionMode === "story" ? mixOrder : [actionMode];
 
       return new Promise(resolve => {
         recorder.onstop = () => {
-          if (beatTimer) clearInterval(beatTimer);
-          if (bgAudioEl) { bgAudioEl.pause(); bgAudioEl.src = ""; }
+          if (sfxTimer) clearInterval(sfxTimer);
+          if (window.speechSynthesis) window.speechSynthesis.cancel();
           if (audioCtx) audioCtx.close().catch(() => {});
           const blob = new Blob(chunks, { type: recorder.mimeType || "video/webm" });
           resolve(URL.createObjectURL(blob));
@@ -461,196 +696,148 @@
 
         recorder.start(250);
 
-        const draw = () => {
+        const stepFrame = () => {
           const elapsed = (performance.now() - start) / 1000;
           const left = Math.max(0, Math.ceil(totalSec - elapsed));
           renderBadge.textContent = `Rendering ${Math.min(totalSec, Math.ceil(elapsed))}s / ${totalSec}s (${left}s left)`;
 
-          // Channel Logo Outro (last 4s)
           if (elapsed >= outroStart) {
-            ctx.fillStyle = "#08060e";
+            ctx.fillStyle = "#05070e";
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
             const pulse = 1 + Math.sin(elapsed * 6) * 0.05;
             ctx.save();
-            ctx.translate(270, 355);
+            ctx.translate(240, 300);
             ctx.scale(pulse, pulse);
             if (logoImg) {
               ctx.beginPath();
-              ctx.arc(0, 0, 96, 0, Math.PI * 2);
+              ctx.arc(0, 0, 84, 0, Math.PI * 2);
               ctx.clip();
-              ctx.drawImage(logoImg, -96, -96, 192, 192);
+              ctx.drawImage(logoImg, -84, -84, 168, 168);
             } else {
               ctx.fillStyle = "#facc15";
               ctx.beginPath();
-              ctx.arc(0, 0, 92, 0, Math.PI * 2);
+              ctx.arc(0, 0, 80, 0, Math.PI * 2);
               ctx.fill();
-              ctx.fillStyle = "#09070d";
-              ctx.font = "bold 32px sans-serif";
+              ctx.fillStyle = "#05070e";
+              ctx.font = "bold 26px sans-serif";
               ctx.textAlign = "center";
-              ctx.fillText((logoName || "BOSS").slice(0, 9).toUpperCase(), 0, 10);
+              ctx.fillText((logoName || "CHANNEL").slice(0, 9).toUpperCase(), 0, 9);
             }
             ctx.restore();
 
             ctx.fillStyle = "#facc15";
-            ctx.font = "bold 30px sans-serif";
+            ctx.font = "bold 26px sans-serif";
             ctx.textAlign = "center";
-            ctx.fillText((logoName || "MY CHANNEL").toUpperCase(), 270, 505);
-            ctx.fillStyle = "#e4e4e7";
-            ctx.font = "20px sans-serif";
-            ctx.fillText("SUBSCRIBE FOR MORE DRAMA", 270, 545);
+            ctx.fillText((logoName || "MY CHANNEL").toUpperCase(), 240, 430);
+            ctx.fillStyle = "#cbd5e1";
+            ctx.font = "18px sans-serif";
+            ctx.fillText("LIKE • SHARE • SUBSCRIBE", 240, 468);
           } else {
-            // Golden Auction Hall Backdrop + Chandelier Glow
-            const bg = ctx.createRadialGradient(270, 140, 30, 270, 420, 560);
-            bg.addColorStop(0, "#5c3b12");
-            bg.addColorStop(0.55, "#1f150a");
-            bg.addColorStop(1, "#09070d");
-            ctx.fillStyle = bg;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            const curAction = actionsList[Math.floor(elapsed / 2.5) % actionsList.length];
+            drawCharacterScene(ctx, profile, curAction, elapsed, canvas.width, canvas.height);
 
-            // Chandelier light
-            ctx.fillStyle = "rgba(250, 204, 21, 0.22)";
-            ctx.beginPath();
-            ctx.arc(270, 95, 85, 0, Math.PI * 2);
-            ctx.fill();
-
-            const sceneIdx = Math.min(lines.length - 1, Math.floor((elapsed / outroStart) * lines.length));
-            const bob = Math.sin(elapsed * 5) * 8;
-
-            // Scene 0 & 3: Auction podium + crown; Scene 1: Rival; Scene 2: Boss with gold chain & glasses
-            if (sceneIdx === 0 || sceneIdx === 3) {
-              // Crown pedestal on right
-              ctx.fillStyle = "#3f2e18";
-              ctx.fillRect(350, 295, 115, 125);
-              ctx.fillStyle = "#facc15";
-              ctx.font = "bold 46px sans-serif";
-              ctx.textAlign = "center";
-              ctx.fillText("👑", 408, 282 + bob);
-
-              // Auctioneer on left
-              ctx.fillStyle = "#1e293b";
-              ctx.fillRect(115, 290 + bob, 130, 140);
-              ctx.fillStyle = "#e0ac69";
-              ctx.beginPath();
-              ctx.arc(180, 235 + bob, 52, 0, Math.PI * 2);
-              ctx.fill();
-            } else if (sceneIdx === 1) {
-              // Rival character
-              ctx.fillStyle = "#334155";
-              ctx.fillRect(185, 310 + bob, 170, 140);
-              ctx.fillStyle = "#c68642";
-              ctx.beginPath();
-              ctx.arc(270, 245 + bob, 64, 0, Math.PI * 2);
-              ctx.fill();
-            } else {
-              // Boss character with gold chain & sunglasses
-              ctx.fillStyle = "#f8fafc";
-              ctx.fillRect(175, 305 + bob, 190, 150);
-              ctx.fillStyle = "#eab308";
-              ctx.fillRect(225, 315 + bob, 90, 14);
-              ctx.fillStyle = "#d99b52";
-              ctx.beginPath();
-              ctx.arc(270, 235 + bob, 68, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.fillStyle = "#09090b";
-              ctx.fillRect(222, 216 + bob, 42, 18);
-              ctx.fillRect(276, 216 + bob, 42, 18);
-              ctx.fillRect(264, 220 + bob, 12, 6);
-            }
-
-            // Subtitle bar
-            ctx.fillStyle = "rgba(0,0,0,0.74)";
-            ctx.fillRect(32, 485, 476, 235);
-            ctx.fillStyle = "#facc15";
-            ctx.font = "bold 18px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText(`SCENE ${sceneIdx + 1} / ${lines.length}`, 270, 518);
-
+            const lineIdx = Math.min(lines.length - 1, Math.floor((elapsed / outroStart) * lines.length));
+            const text = lines[lineIdx] || "";
+            ctx.fillStyle = "rgba(0,0,0,0.75)";
+            ctx.fillRect(24, 555, 432, 135);
             ctx.fillStyle = "#ffffff";
-            ctx.font = "600 22px sans-serif";
-            const words = (lines[sceneIdx] || "").split(" ");
+            ctx.font = "600 18px sans-serif";
+            ctx.textAlign = "center";
+
+            const words = text.split(" ");
             let row = "";
-            let y = 560;
+            let y = 590;
             for (const w of words) {
               const test = row ? `${row} ${w}` : w;
-              if (ctx.measureText(test).width > 430) {
-                ctx.fillText(row, 270, y);
+              if (ctx.measureText(test).width > 390) {
+                ctx.fillText(row, 240, y);
                 row = w;
-                y += 32;
+                y += 26;
               } else {
                 row = test;
               }
             }
-            if (row) ctx.fillText(row, 270, y);
+            if (row) ctx.fillText(row, 240, y);
           }
 
           if (elapsed < totalSec) {
-            requestAnimationFrame(draw);
+            setTimeout(() => requestAnimationFrame(stepFrame), 20);
           } else {
             recorder.stop();
           }
         };
 
-        requestAnimationFrame(draw);
+        requestAnimationFrame(stepFrame);
       });
     }
 
     document.getElementById("genBtn").onclick = async () => {
       if (isGenerating) return;
       isGenerating = true;
-      const styleMode = approvedStyle || document.getElementById("styleMode").value;
-      const langMode = document.getElementById("langMode").value;
+      const rawTopic = document.getElementById("topicInput").value.trim() || approvedTopic || "Sheru Bhai";
+      const actionMode = document.getElementById("actionMode").value;
+      const langCode = document.getElementById("langSelect").value;
       const totalSec = Number(document.getElementById("durationSelect").value) || 60;
-      const topic = document.getElementById("topicInput").value;
-      const logoName = document.getElementById("channelLogoText").value.trim() || "AIToon Magic";
+      const logoName = document.getElementById("channelLogoText").value.trim() || "MY CHANNEL";
 
-      crew.find(c => c.id === "writer").state = "Writing Drama";
+      const profile = detectCharacterProfile(rawTopic);
+      currentProfile = profile;
+      currentLang = langCode;
+
+      crew.find(c => c.id === "writer").state = `Writing ${profile.name}`;
       crew.find(c => c.id === "generator").state = `Rendering ${totalSec}s`;
-      document.getElementById("kpiRuler").textContent = `Ruler: ${styleMode}`;
+      document.getElementById("kpiRuler").textContent = `Ruler: ${profile.name}`;
       renderCrew();
       showRoleInfo();
 
-      const lines = buildDramaLines(styleMode, langMode, topic);
-      currentScript = lines.join("\n\n");
-      document.getElementById("scriptView").textContent = `${styleMode} (${totalSec}s + Logo Outro)\n\n${currentScript}`;
-      logMsg(`Writer generated ${lines.length} scenes; Generator started ${totalSec}s video render.`);
+      const lines = buildCharacterScript(profile, actionMode, langCode);
+      currentLines = lines;
+      document.getElementById("scriptView").textContent = `Character: ${profile.name} (${totalSec}s + Logo Outro)\n\n${lines.join("\n\n")}`;
+      logMsg(`Writer wrote script for ${profile.name}; Generator started ${totalSec}s render with actions, voice, SFX & logo outro.`);
 
-      const url = await renderDramaVideo(lines, langMode, totalSec, logoName);
+      const url = await renderCharacterVideo(lines, profile, actionMode, langCode, totalSec, logoName);
       outVideo.src = url;
       outVideo.play().catch(() => {});
+      speakLines(currentLines, currentProfile, currentLang);
       downloadLink.href = url;
       downloadLink.style.display = "inline-block";
-      renderBadge.textContent = `Done (${totalSec}s + Logo Outro) — Tap to Play/Pause`;
+      renderBadge.textContent = `Done (${profile.name} • ${totalSec}s) — Tap to Play/Pause`;
 
       crew.find(c => c.id === "writer").state = "Ready";
       crew.find(c => c.id === "generator").state = `${totalSec}s Done`;
       document.getElementById("kpiRuler").textContent = "Ruler: Video Ready";
       renderCrew();
       showRoleInfo();
-      logMsg(`Rendered ${totalSec}s drama video with voice, beat & "${logoName}" logo outro.`);
+      logMsg(`Rendered ${totalSec}s video for ${profile.name} with actions, SFX & "${logoName}" logo outro.`);
       isGenerating = false;
     };
 
     document.getElementById("videoCard").onclick = () => {
       if (!outVideo.src) return;
-      if (outVideo.paused) outVideo.play().catch(() => {});
-      else outVideo.pause();
+      if (outVideo.paused) {
+        outVideo.play().catch(() => {});
+        speakLines(currentLines, currentProfile, currentLang);
+      } else {
+        outVideo.pause();
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+      }
     };
 
     document.getElementById("likeStyleBtn").onclick = () => {
-      approvedStyle = document.getElementById("styleMode").value;
-      localStorage.setItem("approved_style_v4", approvedStyle);
+      approvedTopic = document.getElementById("topicInput").value.trim() || (currentProfile ? currentProfile.name : "Sheru Bhai");
+      localStorage.setItem("approved_topic_v7", approvedTopic);
       showRoleInfo();
-      logMsg(`Ruler locked "${approvedStyle}" to create more videos like this.`);
+      logMsg(`Ruler locked "${approvedTopic}" to keep creating videos with this character.`);
     };
 
     document.getElementById("publishBtn").onclick = () => {
-      if (!currentScript) {
+      if (!currentLines.length) {
         logMsg("Generate a video first before publishing.");
         return;
       }
       postedCount += 1;
-      localStorage.setItem("ai_posted_v4", String(postedCount));
+      localStorage.setItem("ai_posted_v7", String(postedCount));
       refreshKPIs();
       showRoleInfo();
       logMsg(`Poster logged AI Video #${postedCount}.`);
@@ -658,7 +845,7 @@
 
     refreshKPIs();
     showRoleInfo();
-    logMsg("Ready: 0 AI videos posted, no fake stats, multi-scene drama + logo outro enabled.");
+    logMsg("Ready: 0 AI videos posted, auto-character detection + actions + SFX + logo outro active, no fake stats.");
   </script>
 </body>
 </html>
