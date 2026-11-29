@@ -3,219 +3,385 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Agent Studio — Daily Auto-Creator</title>
+  <title>MISSION CONTROL // AI Agent Hub</title>
   <style>
     :root {
-      --bg: #07090f;
-      --panel: #101522;
-      --panel-2: #161d30;
-      --border: rgba(255, 255, 255, 0.08);
-      --text: #f3f6ff;
+      --bg: #080a0f;
+      --panel: #111520;
+      --panel-2: #181e2e;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f8fafc;
       --muted: #94a3b8;
-      --accent: #7c5cff;
-      --accent-2: #00d4ff;
-      --ok: #22c55e;
+      --cyan: #2dd4bf;
+      --gold: #facc15;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, system-ui, -apple-system, sans-serif; }
     body {
-      background: radial-gradient(circle at 20% 0%, rgba(124, 92, 255, 0.18), transparent 45%),
-                  radial-gradient(circle at 85% 15%, rgba(0, 212, 255, 0.14), transparent 40%),
-                  var(--bg);
+      background: radial-gradient(circle at 35% 50%, #131a2b 0%, var(--bg) 70%);
       color: var(--text);
       min-height: 100vh;
-      padding: 20px;
+      overflow-x: hidden;
     }
-    .app { max-width: 1120px; margin: 0 auto; display: grid; gap: 18px; }
-    header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-      background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 18px 22px;
-    }
-    .brand h1 { font-size: 1.25rem; letter-spacing: -0.02em; }
-    .brand p { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
-    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    select, button {
-      border-radius: 12px; border: 1px solid var(--border); padding: 10px 14px;
-      font-size: 0.9rem; cursor: pointer; transition: 0.2s ease;
-    }
-    select { background: var(--panel-2); color: var(--text); }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #060811; font-weight: 700; border: none;
-    }
-    .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.06); }
-    .btn-ghost { background: var(--panel-2); color: var(--text); }
 
-    .grid-agents {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px;
+    /* Top Header Bar */
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      padding: 14px 22px; border-bottom: 1px solid var(--border); background: rgba(8, 10, 15, 0.85);
+      backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 20;
     }
-    .agent-card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 14px;
-      display: flex; flex-direction: column; gap: 8px;
+    .title-wrap .live-pill {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 700;
+      color: var(--gold); letter-spacing: 0.08em;
     }
-    .agent-top { display: flex; justify-content: space-between; align-items: center; }
-    .avatar {
-      width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
-      font-weight: 800; background: rgba(124, 92, 255, 0.2); color: #c4b5fd;
-    }
-    .badge {
-      font-size: 0.72rem; padding: 3px 8px; border-radius: 999px;
-      background: rgba(34, 197, 94, 0.15); color: var(--ok); border: 1px solid rgba(34, 197, 94, 0.3);
-    }
-    .agent-role { font-size: 0.78rem; color: var(--accent-2); font-weight: 600; }
-    .agent-task { font-size: 0.84rem; color: var(--muted); line-height: 1.4; }
+    .dot-live { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+    .title-wrap h1 { font-size: 1.25rem; letter-spacing: 0.04em; margin-top: 2px; }
+    .title-wrap p { font-size: 0.75rem; color: var(--muted); }
 
-    .main-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 16px; }
-    @media (max-width: 820px) { .main-grid { grid-template-columns: 1fr; } }
+    .timer-box { text-align: right; }
+    .timer-label { font-size: 0.68rem; color: var(--muted); letter-spacing: 0.08em; }
+    .timer-val { font-size: 1.2rem; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; }
 
-    .panel {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 18px;
-      display: flex; flex-direction: column; gap: 12px;
+    /* Main Split Layout */
+    .workspace {
+      display: grid; grid-template-columns: 1.35fr 0.85fr; min-height: calc(100vh - 70px);
     }
-    .panel h2 { font-size: 1rem; }
-    .box {
-      background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; font-size: 0.88rem; line-height: 1.55; white-space: pre-wrap; color: #e2e8f0;
+    @media (max-width: 920px) { .workspace { grid-template-columns: 1fr; } }
+
+    /* Radial Orbit Canvas */
+    .orbit-stage {
+      position: relative; min-height: 560px; display: flex; align-items: center; justify-content: center;
+      padding: 20px; overflow: hidden;
     }
-    .log-list { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; }
-    .log-item {
-      background: var(--panel-2); border-left: 3px solid var(--accent-2);
-      border-radius: 10px; padding: 10px 12px; font-size: 0.82rem; color: var(--muted);
+    svg.lines-layer {
+      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
     }
-    .log-item strong { color: var(--text); }
+    .flow-line {
+      stroke: var(--cyan); stroke-width: 2; stroke-dasharray: 6 6; opacity: 0.55;
+      animation: dashFlow 1.4s linear infinite;
+    }
+    @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+
+    /* Character Nodes */
+    .node {
+      position: absolute; transform: translate(-50%, -50%);
+      display: flex; flex-direction: column; align-items: center; cursor: pointer;
+      transition: transform 0.2s ease; text-align: center; width: 96px; z-index: 5;
+    }
+    .node:hover { transform: translate(-50%, -50%) scale(1.09); }
+    .node.selected .avatar-ring { box-shadow: 0 0 0 3px #fff, 0 0 22px var(--cyan); }
+
+    .avatar-ring {
+      width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center;
+      border: 2.5px solid rgba(255,255,255,0.25); position: relative; background: #1e293b;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+    }
+    .node.ceo .avatar-ring {
+      width: 84px; height: 84px; border-width: 3px; border-color: #818cf8;
+      box-shadow: 0 0 35px rgba(129, 140, 248, 0.45);
+    }
+    .node-name { font-size: 0.8rem; font-weight: 700; margin-top: 6px; color: #fff; }
+    .node-role { font-size: 0.67rem; color: var(--muted); line-height: 1.2; }
+    .node-status {
+      font-size: 0.63rem; color: var(--cyan); font-weight: 600; margin-top: 2px;
+      background: rgba(45, 212, 191, 0.12); padding: 1px 6px; border-radius: 99px;
+    }
+
+    /* Right Inspector & Live Log Panel */
+    .side-panel {
+      background: var(--panel); border-left: 1px solid var(--border); padding: 18px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-card {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px;
+    }
+    .stat-card span { font-size: 0.68rem; color: var(--muted); display: block; }
+    .stat-card strong { font-size: 1.15rem; color: #fff; }
+
+    /* Character Detail Drawer */
+    .inspector {
+      background: var(--panel-2); border: 1px solid rgba(45, 212, 191, 0.35);
+      border-radius: 14px; padding: 14px;
+    }
+    .insp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .insp-head h2 { font-size: 1rem; color: var(--cyan); }
+    .day-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+    .tab-btn {
+      flex: 1; padding: 7px 8px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0f131f; color: var(--muted); font-size: 0.75rem; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--cyan); color: #051014; border-color: var(--cyan); }
+    .work-box {
+      background: #0b0e17; border: 1px solid var(--border); border-radius: 10px;
+      padding: 11px; font-size: 0.82rem; line-height: 1.5; color: #e2e8f0; white-space: pre-wrap;
+    }
+
+    /* Live Feed */
+    .feed-title { font-size: 0.78rem; font-weight: 700; color: var(--muted); letter-spacing: 0.06em; }
+    .feed-list { display: flex; flex-direction: column; gap: 8px; max-height: 230px; overflow-y: auto; }
+    .feed-item {
+      background: var(--panel-2); border-radius: 10px; padding: 9px 11px; font-size: 0.78rem;
+      border-left: 3px solid var(--cyan); color: #cbd5e1;
+    }
+    .feed-item b { color: #fff; }
+
+    .run-now-btn {
+      width: 100%; padding: 11px; border-radius: 10px; border: none; font-weight: 700;
+      background: linear-gradient(135deg, #2dd4bf, #6366f1); color: #050811; cursor: pointer;
+    }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header>
-      <div class="brand">
-        <h1>MISSION CONTROL // AI VIDEO CREW</h1>
-        <p>Daily 1-Video Pipeline • YouTube Shorts & Instagram Reels Planner</p>
-      </div>
-      <div class="controls">
-        <select id="nicheSelect">
-          <option value="Tech & AI Tools">Tech & AI Tools</option>
-          <option value="Motivational Stories">Motivational Stories</option>
-          <option value="Facts & Mystery">Facts & Mystery</option>
-          <option value="Creator Growth">Creator Growth</option>
-        </select>
-        <button class="btn-primary" id="runDailyBtn">Run Daily Agent Cycle</button>
-        <button class="btn-ghost" id="copyBtn">Copy Pack</button>
-      </div>
-    </header>
+  <header class="topbar">
+    <div class="title-wrap">
+      <div class="live-pill"><span class="dot-live"></span> LIVE • AUTONOMOUS MULTI-AGENT STUDIO</div>
+      <h1>MISSION CONTROL</h1>
+      <p>Tap any AI character to inspect Today, Yesterday & Day Before Yesterday work</p>
+    </div>
+    <div class="timer-box">
+      <div class="timer-label">NEXT AUTO-UPLOAD (YT SHORTS + IG REELS)</div>
+      <div class="timer-val" id="countdown">05:42:18</div>
+    </div>
+  </header>
 
-    <section class="grid-agents" id="agentsGrid"></section>
-
-    <section class="main-grid">
-      <div class="panel">
-        <h2>Today's Generated Video Brief, Script & Captions</h2>
-        <div class="box" id="outputBox">Click "Run Daily Agent Cycle" to generate today's video prompt, hook, voiceover script, and YouTube + Instagram captions.</div>
-      </div>
-      <div class="panel">
-        <h2>Agent Activity & Comment Reply Engine</h2>
-        <div class="box" id="commentBox">Comment Auto-Reply Template: "Built this with my AI agent workflow—drop a topic if you want the next one!"</div>
-        <div class="log-list" id="logList"></div>
-      </div>
+  <main class="workspace">
+    <!-- Left: Radial Character Orbit -->
+    <section class="orbit-stage" id="orbitStage">
+      <svg class="lines-layer" id="linesLayer"></svg>
+      <!-- Nodes injected by JS -->
     </section>
-  </div>
+
+    <!-- Right: Character Work History & CEO Submission Log -->
+    <aside class="side-panel">
+      <div class="stats-row">
+        <div class="stat-card"><span>ACTIVE AGENTS</span><strong>10 / 10</strong></div>
+        <div class="stat-card"><span>DAILY UPLOADS</span><strong>YT + IG</strong></div>
+        <div class="stat-card"><span>AUTO-REPLIES</span><strong>ON</strong></div>
+      </div>
+
+      <div class="inspector">
+        <div class="insp-head">
+          <h2 id="inspTitle">Rudra — CEO Orchestrator</h2>
+          <span style="font-size:0.72rem;color:#22c55e;">● Submitted</span>
+        </div>
+        <div class="day-tabs">
+          <button class="tab-btn active" data-day="today">Today</button>
+          <button class="tab-btn" data-day="yesterday">Yesterday</button>
+          <button class="tab-btn" data-day="before">Day Before</button>
+        </div>
+        <div class="work-box" id="workOutput"></div>
+      </div>
+
+      <button class="run-now-btn" id="simulateBtn">Simulate New Daily Cycle Now</button>
+
+      <div class="feed-title">AGENT LOG • LIVE SUBMISSIONS TO CEO</div>
+      <div class="feed-list" id="feedList"></div>
+    </aside>
+  </main>
 
   <script>
     const agents = [
-      { name: "Rudra", role: "CEO Orchestrator", task: "Sets daily trending angle & approves schedule." },
-      { name: "Quill", role: "Script & Hook Writer", task: "Writes 3-second hook, narration & captions." },
-      { name: "Reel", role: "AI Video Producer", task: "Builds scene prompts & vertical 9:16 video plan." },
-      { name: "Spark", role: "YT & IG Publisher", task: "Prepares YouTube Shorts & Instagram Reel metadata." },
-      { name: "Echo", role: "Community Agent", task: "Drafts replies mentioning AI tool workflow." }
+      {
+        id: "rudra", name: "Rudra", role: "CEO Orchestrator", color: "#6366f1", status: "Publishing", isCeo: true,
+        work: {
+          today: "✅ Approved Video #31 from Reel & Quill.\n📤 Uploaded to YouTube Shorts & Instagram Reels at 18:00 IST.\n💬 Echo active on comment replies.",
+          yesterday: "✅ Approved Video #30 ('3 AI Websites That Feel Illegal').\n📤 Published on both YT & IG. 14 comments auto-replied.",
+          before: "✅ Approved Video #29 ('How Solo Creators Automate Everything').\n📤 Published on both YT & IG."
+        }
+      },
+      {
+        id: "prism", name: "Prism", role: "Trend Researcher", color: "#ec4899", status: "Scanning", angle: -55,
+        work: {
+          today: "🔥 Trend Pick: 'AI Agents Replacing 10 Apps in 2026'\n📈 Search spike +340% in last 24h → Submitted to Rudra.",
+          yesterday: "🔥 Trend Pick: 'Free AI Video Tools Nobody Talks About'\n📈 Hook score 9.4/10 → Submitted to Rudra.",
+          before: "🔥 Trend Pick: 'Build a Faceless Channel With AI'\n📈 Hook score 9.1/10 → Submitted to Rudra."
+        }
+      },
+      {
+        id: "quill", name: "Quill", role: "Script & Hook AI", color: "#a855f7", status: "Wrote Hook", angle: -18,
+        work: {
+          today: "✍️ 32s Script Written:\nHook: 'Stop editing for 5 hours—watch 10 AI agents run a channel alone.'\nSubmitted to Reel & Rudra.",
+          yesterday: "✍️ 35s Script Written:\nHook: 'Three AI tools that do a full studio’s job while you sleep.'",
+          before: "✍️ 30s Script Written:\nHook: 'Here is how one daily AI Short compounds in 30 days.'"
+        }
+      },
+      {
+        id: "reel", name: "Reel", role: "AI Video Generator", color: "#f97316", status: "Rendered 9:16", angle: 20,
+        work: {
+          today: "🎬 Generated 1080x1920 vertical video (32s, 60fps) + AI voiceover + kinetic captions → Submitted to Rudra.",
+          yesterday: "🎬 Rendered cyberpunk studio B-roll + synced captions (35s) → Submitted to Rudra.",
+          before: "🎬 Rendered split-screen AI workflow demo (30s) → Submitted to Rudra."
+        }
+      },
+      {
+        id: "canvas", name: "Canvas", role: "Thumbnail & Cover", color: "#f43f5e", status: "Cover Ready", angle: 58,
+        work: {
+          today: "🖼️ Created high-contrast Reel cover + Shorts frame with bold yellow hook text → Submitted to Rudra.",
+          yesterday: "🖼️ Designed dark-neon cover frame ('0 HOURS EDITING') → Submitted to Rudra.",
+          before: "🖼️ Designed minimalist dark cover ('DAY 29 AI TEST') → Submitted to Rudra."
+        }
+      },
+      {
+        id: "spark", name: "Spark", role: "YT & IG Uploader", color: "#14b8a6", status: "Auto-Posted", angle: 96,
+        work: {
+          today: "🚀 Uploaded video + SEO title + hashtags to YouTube Shorts & Instagram Reels automatically.",
+          yesterday: "🚀 Uploaded Video #30 to YouTube & Instagram at 18:00 IST with zero manual clicks.",
+          before: "🚀 Uploaded Video #29 to YouTube & Instagram at 18:00 IST."
+        }
+      },
+      {
+        id: "echo", name: "Echo", role: "Comment Reply AI", color: "#22c55e", status: "Replying", angle: 135,
+        work: {
+          today: "💬 Auto-replied to 9 new comments:\n'Built using our multi-agent AI video tool stack! Want the workflow?'",
+          yesterday: "💬 Auto-replied to 14 comments on YT & IG explaining the AI tools used.",
+          before: "💬 Auto-replied to 11 comments with AI tool breakdown."
+        }
+      },
+      {
+        id: "hawk", name: "Hawk", role: "QA & Policy Guard", color: "#eab308", status: "Passed QA", angle: 175,
+        work: {
+          today: "🛡️ Checked audio sync, 9:16 safe margins, and YouTube/IG originality rules → Approved.",
+          yesterday: "🛡️ Verified zero copyright music flags and clean captions → Approved.",
+          before: "🛡️ Verified bitrate and vertical framing → Approved."
+        }
+      },
+      {
+        id: "oracle", name: "Oracle", role: "Growth Analyst", color: "#06b6d4", status: "Tracking", angle: -142,
+        work: {
+          today: "📊 Retention forecast: 78% past 3-second hook. Best upload slot locked: 18:00 IST.",
+          yesterday: "📊 Yesterday's Reel hit 4.2K views; replay rate up 19%.",
+          before: "📊 Day-before Short gained +64 subscribers."
+        }
+      },
+      {
+        id: "nova", name: "Nova", role: "Caption & Hashtag AI", color: "#fb923c", status: "Metadata OK", angle: -98,
+        work: {
+          today: "🏷️ Generated YT title + IG caption + 8 niche hashtags → Submitted to Spark & Rudra.",
+          yesterday: "🏷️ Generated high-CTR metadata for Video #30.",
+          before: "🏷️ Generated high-CTR metadata for Video #29."
+        }
+      }
     ];
 
-    const hooksByNiche = {
-      "Tech & AI Tools": [
-        "Most people still edit manually while AI does the first draft in 30 seconds.",
-        "Here is how a solo creator runs a full content team with AI agents."
-      ],
-      "Motivational Stories": [
-        "Nobody cares about your excuses when consistency beats talent every single day.",
-        "One daily post for 30 days changes more than waiting for the 'perfect' start."
-      ],
-      "Facts & Mystery": [
-        "You probably scrolled past this detail, but it changes how you see the whole story.",
-        "Most people get this famous fact completely backwards."
-      ],
-      "Creator Growth": [
-        "Stop posting random clips—here is a repeatable daily short-form system.",
-        "Three things decide whether a Short or Reel gets pushed or dies at 200 views."
-      ]
-    };
+    let selectedId = "rudra";
+    let selectedDay = "today";
 
-    const agentsGrid = document.getElementById("agentsGrid");
-    const logList = document.getElementById("logList");
-    const outputBox = document.getElementById("outputBox");
-    const commentBox = document.getElementById("commentBox");
-    const nicheSelect = document.getElementById("nicheSelect");
+    const orbitStage = document.getElementById("orbitStage");
+    const linesLayer = document.getElementById("linesLayer");
+    const inspTitle = document.getElementById("inspTitle");
+    const workOutput = document.getElementById("workOutput");
+    const feedList = document.getElementById("feedList");
 
-    function renderAgents() {
-      agentsGrid.innerHTML = agents.map(a => `
-        <div class="agent-card">
-          <div class="agent-top">
-            <div class="avatar">${a.name[0]}</div>
-            <span class="badge">ACTIVE</span>
+    function avatarSVG(color, label) {
+      return `
+        <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+          <circle cx="18" cy="13" r="6.5" fill="#fde68a"/>
+          <path d="M7 31c1.5-6 6-9 11-9s9.5 3 11 9" fill="${color}"/>
+          <rect x="12" y="11" width="4.5" height="3" rx="1" fill="#0f172a"/>
+          <rect x="19.5" y="11" width="4.5" height="3" rx="1" fill="#0f172a"/>
+          <line x1="16.5" y1="12.5" x2="19.5" y2="12.5" stroke="#0f172a" stroke-width="1.4"/>
+        </svg>`;
+    }
+
+    function renderOrbit() {
+      orbitStage.querySelectorAll(".node").forEach(n => n.remove());
+      linesLayer.innerHTML = "";
+
+      const rect = orbitStage.getBoundingClientRect();
+      const cx = rect.width / 2;
+      const cy = rect.height / 2;
+      const radius = Math.min(cx, cy) * 0.72;
+
+      agents.forEach(agent => {
+        let x = cx, y = cy;
+        if (!agent.isCeo) {
+          const rad = (agent.angle * Math.PI) / 180;
+          x = cx + radius * Math.cos(rad);
+          y = cy + radius * Math.sin(rad);
+
+          const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          line.setAttribute("x1", x);
+          line.setAttribute("y1", y);
+          line.setAttribute("x2", cx);
+          line.setAttribute("y2", cy);
+          line.setAttribute("class", "flow-line");
+          linesLayer.appendChild(line);
+        }
+
+        const el = document.createElement("div");
+        el.className = `node ${agent.isCeo ? "ceo" : ""} ${agent.id === selectedId ? "selected" : ""}`;
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.innerHTML = `
+          <div class="avatar-ring" style="border-color:${agent.color}">
+            ${avatarSVG(agent.color, agent.name)}
           </div>
-          <div>
-            <div><strong>${a.name}</strong></div>
-            <div class="agent-role">${a.role}</div>
-          </div>
-          <p class="agent-task">${a.task}</p>
-        </div>
-      `).join("");
+          <div class="node-name">${agent.name}</div>
+          <div class="node-role">${agent.role}</div>
+          <div class="node-status">${agent.status}</div>
+        `;
+        el.onclick = () => {
+          selectedId = agent.id;
+          renderOrbit();
+          renderInspector();
+        };
+        orbitStage.appendChild(el);
+      });
     }
 
-    function addLog(title, detail) {
-      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      const item = document.createElement("div");
-      item.className = "log-item";
-      item.innerHTML = `<strong>[${time}] ${title}:</strong> ${detail}`;
-      logList.prepend(item);
+    function renderInspector() {
+      const a = agents.find(x => x.id === selectedId);
+      inspTitle.textContent = `${a.name} — ${a.role}`;
+      workOutput.textContent = a.work[selectedDay];
     }
 
-    function runCycle() {
-      const niche = nicheSelect.value;
-      const hooks = hooksByNiche[niche];
-      const hook = hooks[Math.floor(Math.random() * hooks.length)];
-      const dayNum = Math.floor((Date.now() / 86400000) % 365) + 1;
-
-      const pack = [
-        `DAY #${dayNum} | NICHE: ${niche}`,
-        ``,
-        `[1. AI VIDEO PROMPT (9:16 Vertical, 30-45s)]`,
-        `Dynamic modern studio visuals, high-contrast lighting, smooth camera push-in, bold on-screen captions illustrating "${hook}"`,
-        ``,
-        `[2. VOICEOVER SCRIPT]`,
-        `Hook (0-3s): ${hook}`,
-        `Body (3-28s): Break down 3 quick steps clearly with punchy pacing and zero fluff.`,
-        `CTA (28-35s): Follow for daily AI breakdowns and comment what to test next.`,
-        ``,
-        `[3. YOUTUBE SHORTS CAPTION]`,
-        `${hook} #Shorts #AI #${niche.replace(/[^a-zA-Z0-9]/g, "")}`,
-        ``,
-        `[4. INSTAGRAM REELS CAPTION]`,
-        `${hook}\n\nBuilt with an AI agent workflow. Save this for later.\n#reels #aitools #contentcreator`
-      ].join("\n");
-
-      outputBox.textContent = pack;
-      commentBox.textContent = `Auto-Reply Ready: "This was generated using an AI agent workflow! Want me to break down the exact prompt or tool stack?"`;
-
-      addLog("Rudra", `Assigned daily ${niche} batch.`);
-      addLog("Quill & Reel", `Generated script + 9:16 AI video prompt.`);
-      addLog("Spark & Echo", `Prepared YT/IG captions & AI-tool comment reply.`);
+    function pushLog(agentName, msg) {
+      const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const div = document.createElement("div");
+      div.className = "feed-item";
+      div.innerHTML = `<b>${t} • ${agentName}:</b> ${msg}`;
+      feedList.prepend(div);
     }
 
-    document.getElementById("runDailyBtn").addEventListener("click", runCycle);
-    document.getElementById("copyBtn").addEventListener("click", () => {
-      navigator.clipboard?.writeText(outputBox.textContent);
-      addLog("System", "Copied today's video pack to clipboard.");
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedDay = btn.dataset.day;
+        renderInspector();
+      };
     });
 
-    renderAgents();
-    runCycle();
+    document.getElementById("simulateBtn").onclick = () => {
+      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      agents.find(a => a.id === "reel").work.today = `🎬 [${time}] Generated fresh 9:16 AI video MP4 + voiceover → Submitted to Rudra.`;
+      agents.find(a => a.id === "rudra").work.today = `✅ [${time}] Approved Reel's video & instructed Spark to auto-publish to YT + IG.`;
+      agents.find(a => a.id === "spark").work.today = `🚀 [${time}] Auto-posted today's AI video to YouTube Shorts & Instagram Reels.`;
+      renderInspector();
+      pushLog("Reel → Rudra", "Submitted newly rendered 9:16 AI video.");
+      pushLog("Rudra → Spark", "Approved & triggered YouTube + Instagram auto-upload.");
+      pushLog("Echo", "Watching comments to auto-reply with AI tool details.");
+    };
+
+    // Initial logs
+    pushLog("Echo", "Replied to @arjun_tech: 'Created with our multi-agent AI pipeline!'");
+    pushLog("Spark", "Daily 18:00 IST upload synced to YouTube & Instagram.");
+    pushLog("Reel", "Submitted 1080x1920 AI video to Rudra (CEO).");
+    pushLog("Quill", "Submitted viral 3-second hook script to Rudra (CEO).");
+
+    window.addEventListener("resize", renderOrbit);
+    renderOrbit();
+    renderInspector();
+
+    // Live countdown
+    let secs = 5 * 3600 + 42 * 60 + 18;
+    setInterval(() => {
+      secs = secs > 0 ? secs - 1 : 86400;
+      const h = String(Math.floor(secs / 3600)).padStart(2, "0");
+      const m = String(Math.floor((secs % 3600) / 60)).padStart(2, "0");
+      const s = String(secs % 60).padStart(2, "0");
+      document.getElementById("countdown").textContent = `${h}:${m}:${s}`;
+    }, 1000);
   </script>
 </body>
 </html>
