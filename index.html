@@ -13,7 +13,6 @@
       --bg-main: #060608;
       --bg-card: #0c0d11;
       --accent: #ff3b1d;
-      --border-subtle: rgba(255, 255, 255, 0.08);
     }
     body {
       background-color: var(--bg-main);
@@ -28,12 +27,12 @@
       font-family: 'JetBrains Mono', monospace;
     }
     .hero-gradient-text {
-      background: linear-gradient(180deg, #ffffff 10%, #cfd3dc 58%, #6c7280 100%);
+      background: linear-gradient(180deg, #ffffff 12%, #d4d8e2 58%, #676d7a 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
     .spotlight-bg {
-      background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.14), rgba(255, 59, 29, 0.06) 35%, transparent 70%);
+      background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.14), rgba(255, 59, 29, 0.06) 38%, transparent 72%);
     }
     .grid-pattern {
       background-image: linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
@@ -68,7 +67,6 @@
   <!-- Hero Section -->
   <section id="home" class="relative overflow-hidden border-b border-white/[0.07] spotlight-bg">
     <div class="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-5 pt-12 pb-20 md:grid-cols-12 md:pt-16 md:pb-24">
-      <!-- Particle / Portrait Canvas -->
       <div class="relative md:col-span-7 flex justify-center">
         <div class="relative w-full max-w-[540px] aspect-[4/3] overflow-hidden rounded-2xl border border-white/10 bg-[#090a0e] shadow-2xl">
           <canvas id="portraitCanvas" class="h-full w-full block"></canvas>
@@ -80,7 +78,6 @@
         </div>
       </div>
 
-      <!-- Hero Title -->
       <div class="md:col-span-5 text-left">
         <p class="font-mono-code text-xs tracking-[0.25em] text-[#ff3b1d] uppercase mb-3">
           NIKHIL • SYSTEMS &amp; AGENTS
@@ -126,7 +123,6 @@
         </div>
       </div>
 
-      <!-- Tech Stack Cloud -->
       <div class="mt-14 rounded-2xl border border-white/[0.08] bg-[#0c0d11] p-6 sm:p-8">
         <div class="mb-5 flex items-center justify-between">
           <span class="font-mono-code text-[11px] tracking-[0.2em] text-zinc-400 uppercase">STACK &amp; TOOLING</span>
@@ -366,10 +362,8 @@
   </section>
 
   <script>
-    // Relative path to ganesh_black_shirt.png in the same repo/folder as index.html
     const PORTRAIT_IMAGE_URL = "./ganesh_black_shirt.png";
 
-    // 1. Populate Skills
     const skills = [
       "Multi-Agent", "Tool Calling", "Data Pipelines", "Python", "Rust", "LangGraph", "LangChain", "vLLM",
       "PyTorch", "LlamaIndex", "Hybrid Search", "FAISS", "Pinecone", "Qdrant", "Redis", "Celery",
@@ -384,7 +378,6 @@
       skillsContainer.appendChild(span);
     });
 
-    // 2. Copy Email
     document.getElementById("copyEmailBtn").addEventListener("click", (e) => {
       const email = document.getElementById("emailText").textContent.trim();
       navigator.clipboard?.writeText(email);
@@ -392,7 +385,6 @@
       setTimeout(() => (e.target.textContent = "Copy Email"), 1600);
     });
 
-    // 3. Portrait Particle Canvas
     const portraitCanvas = document.getElementById("portraitCanvas");
     const pCtx = portraitCanvas.getContext("2d");
     const portraitStatus = document.getElementById("portraitStatus");
@@ -541,7 +533,6 @@
     }
     animateParticles();
 
-    // 4. Dot-Matrix "AI THAT SHIPS" + Brick Breaker Mode
     const matrixCanvas = document.getElementById("matrixCanvas");
     const mCtx = matrixCanvas.getContext("2d");
     const toggleModeBtn = document.getElementById("toggleModeBtn");
@@ -590,8 +581,7 @@
               ox: x,
               oy: y,
               vx: 0,
-              vy: 0,
-              alive: true
+              vy: 0
             });
           }
         }
