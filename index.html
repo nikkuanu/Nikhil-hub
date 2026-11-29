@@ -1,785 +1,760 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nikhil | Video Editor Portfolio</title>
+  <title>NIKHIL — AI Architect Portfolio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-light: #e6f2ef;
-      --bg-radial: radial-gradient(circle at 50% 45%, #f5fbf9 0%, #d4e8e3 100%);
-      --teal-dark: #103b37;
-      --teal-mid: #286660;
-      --teal-accent: #3a8b82;
-      --white: #ffffff;
-      --grid-line: rgba(16, 59, 55, 0.12);
+      --bg-main: #060608;
+      --bg-card: #0c0d11;
+      --accent: #ff3b1d;
+      --border-subtle: rgba(255, 255, 255, 0.08);
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
     body {
+      background-color: var(--bg-main);
+      color: #f4f4f6;
       font-family: 'Inter', sans-serif;
-      background: var(--bg-radial);
-      color: var(--teal-dark);
-      overflow: hidden;
-      height: 100vh;
-      width: 100vw;
-      user-select: none;
+      overflow-x: hidden;
     }
-
-    /* Subtle Studio Grid Lines */
-    .grid-overlay {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 1;
+    .font-display {
+      font-family: 'Space Grotesk', sans-serif;
     }
-    .grid-v-left {
-      position: absolute;
-      left: 16%;
-      top: 0;
-      bottom: 0;
-      border-left: 1px dashed var(--grid-line);
-    }
-    .grid-v-right {
-      position: absolute;
-      right: 16%;
-      top: 0;
-      bottom: 0;
-      border-right: 1px dashed var(--grid-line);
-    }
-    .grid-h-top {
-      position: absolute;
-      top: 32%;
-      left: 0;
-      right: 0;
-      border-top: 1px dashed var(--grid-line);
-    }
-    .grid-h-bottom {
-      position: absolute;
-      bottom: 32%;
-      left: 0;
-      right: 0;
-      border-bottom: 1px dashed var(--grid-line);
-    }
-
-    /* Corner HUD Labels */
-    .hud {
-      position: fixed;
+    .font-mono-code {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      z-index: 50;
-      opacity: 0.75;
-      transition: color 0.5s ease;
     }
-    .hud-tl { top: 24px; left: 28px; text-transform: lowercase; font-size: 13px; }
-    .hud-tr { top: 24px; right: 28px; }
-    .hud-bl { bottom: 24px; left: 28px; }
-    .hud-br { bottom: 24px; right: 28px; }
-
-    /* Scene Container */
-    .stage {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 10;
+    .hero-gradient-text {
+      background: linear-gradient(180deg, #ffffff 10%, #cfd3dc 58%, #6c7280 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
-
-    .scene {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.5s ease, visibility 0.5s ease;
-      padding: 20px;
+    .spotlight-bg {
+      background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.14), rgba(255, 59, 29, 0.06) 35%, transparent 70%);
     }
-
-    .scene.active {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    /* ================= SCENE 1: HELLO. ================= */
-    .hello-box {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      padding: 12px 24px;
-      border: 1.5px solid transparent;
-      transition: border-color 0.3s ease, background 0.3s ease;
-    }
-    .hello-box.selected {
-      border-color: var(--teal-mid);
-      background: rgba(40, 102, 96, 0.08);
-    }
-    .hello-text {
-      font-size: clamp(4rem, 13vw, 9.5rem);
-      font-weight: 900;
-      letter-spacing: -0.04em;
-      line-height: 1;
-      color: var(--teal-dark);
-    }
-    .typing-caret {
-      width: 5px;
-      height: clamp(3.8rem, 12vw, 8.8rem);
-      background: var(--teal-dark);
-      margin-left: 6px;
-      animation: blink 0.8s infinite;
-    }
-    .cursor-badge {
-      position: absolute;
-      bottom: -28px;
-      right: -36px;
-      background: var(--teal-dark);
-      color: var(--white);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      padding: 4px 10px;
-      border-radius: 99px;
-      box-shadow: 0 6px 18px rgba(16, 59, 55, 0.25);
-      transform: translate(20px, 20px);
-      opacity: 0;
-      transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .cursor-badge.show {
-      transform: translate(0, 0);
-      opacity: 1;
-    }
-
-    /* ================= SCENE 2: HERO PORTRAIT & NAME ================= */
-    .hero-wrapper {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    /* User Photo Layer */
-    .portrait-container {
-      position: absolute;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%) scale(0.95);
-      height: 84vh;
-      max-height: 760px;
-      width: auto;
-      z-index: 2;
-      opacity: 0;
-      transition: opacity 0.9s ease, transform 1s cubic-bezier(0.16, 1, 0.3, 1);
-      pointer-events: none;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-    }
-    .portrait-container.reveal {
-      opacity: 1;
-      transform: translateX(-50%) scale(1);
-    }
-    .portrait-container img {
-      height: 100%;
-      width: auto;
-      max-width: 92vw;
-      object-fit: contain;
-      object-position: bottom center;
-      filter: contrast(1.12) drop-shadow(0 20px 40px rgba(16, 59, 55, 0.25));
-    }
-
-    /* Foreground & Overlap Typography */
-    .hero-name-group {
-      position: relative;
-      z-index: 3;
-      text-align: center;
-      transform: translateY(15px);
-      opacity: 0;
-      transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .hero-name-group.show {
-      transform: translateY(0);
-      opacity: 1;
-    }
-    .im-label {
-      display: block;
-      text-align: left;
-      font-size: clamp(1rem, 2.2vw, 1.5rem);
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      margin-bottom: -10px;
-      padding-left: 6px;
-      color: var(--teal-dark);
-    }
-    .big-name {
-      font-size: clamp(4.2rem, 15vw, 11.5rem);
-      font-weight: 900;
-      letter-spacing: -0.04em;
-      line-height: 0.92;
-      color: var(--teal-dark);
-      text-shadow: 0 4px 24px rgba(230, 242, 239, 0.65);
-    }
-    .role-subtag {
-      margin-top: 14px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: clamp(11px, 1.3vw, 14px);
-      letter-spacing: 0.25em;
-      font-weight: 600;
-      color: var(--teal-dark);
-      background: rgba(230, 242, 239, 0.85);
-      padding: 6px 14px;
-      border-radius: 4px;
-      display: inline-block;
-    }
-
-    /* Role Wipe Block (VIDEO EDITOR) */
-    .role-wipe-box {
-      position: absolute;
-      z-index: 4;
-      text-align: center;
-      opacity: 0;
-      transform: scale(0.92);
-      transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .role-wipe-box.show {
-      opacity: 1;
-      transform: scale(1);
-    }
-    .role-wipe-title {
-      font-size: clamp(3rem, 10vw, 7.5rem);
-      font-weight: 900;
-      line-height: 0.95;
-      letter-spacing: -0.03em;
-      color: var(--teal-dark);
-      text-shadow: 0 8px 30px rgba(230, 242, 239, 0.9);
-    }
-    .role-wipe-title span {
-      display: block;
-      color: var(--white);
-      -webkit-text-stroke: 2px var(--teal-dark);
-    }
-
-    /* ================= SCENE 3: TOGGLE MODE ================= */
-    .scene-dark {
-      background: var(--teal-dark);
-      color: var(--white);
-    }
-    .toggle-caption {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
-      letter-spacing: 0.25em;
-      opacity: 0.7;
-      margin-bottom: 24px;
-    }
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-    }
-    .toggle-state {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 13px;
-      letter-spacing: 0.15em;
-      opacity: 0.5;
-      transition: opacity 0.3s;
-    }
-    .toggle-state.active-label { opacity: 1; font-weight: 600; }
-
-    .switch-pill {
-      width: 170px;
-      height: 86px;
-      background: rgba(255, 255, 255, 0.14);
-      border-radius: 999px;
-      padding: 8px;
-      cursor: pointer;
-      position: relative;
-      transition: background 0.4s ease;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-    }
-    .switch-pill.on {
-      background: var(--teal-accent);
-    }
-    .switch-knob {
-      width: 68px;
-      height: 68px;
-      background: var(--white);
-      border-radius: 50%;
-      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-    }
-    .switch-pill.on .switch-knob {
-      transform: translateX(84px);
-    }
-    .toggle-headline {
-      margin-top: 32px;
-      font-size: clamp(1.8rem, 4.5vw, 3.2rem);
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    /* ================= SCENE 4: SERVICES SLIDER ================= */
-    .scene-teal {
-      background: #27635d;
-      color: var(--white);
-    }
-    .slide-counter {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 13px;
-      letter-spacing: 0.25em;
-      opacity: 0.75;
-      margin-bottom: 16px;
-    }
-    .service-title {
-      font-size: clamp(2.2rem, 6vw, 4.8rem);
-      font-weight: 400;
-      letter-spacing: -0.02em;
-      text-align: center;
-      transition: transform 0.4s ease, opacity 0.4s ease;
-    }
-    .service-title strong {
-      font-weight: 800;
-      border-bottom: 3px solid rgba(255, 255, 255, 0.6);
-      padding-bottom: 4px;
-    }
-
-    /* ================= SCENE 5: HOW I WORK PIPELINE ================= */
-    .work-header {
-      position: absolute;
-      top: 14%;
-      left: 16%;
-      font-size: clamp(1.3rem, 2.5vw, 2rem);
-      font-weight: 500;
-    }
-    .pipeline {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      flex-wrap: wrap;
-      max-width: 92vw;
-    }
-    .pipe-step {
-      padding: 16px 34px;
-      border-radius: 999px;
-      border: 2px solid var(--teal-mid);
-      font-size: clamp(1rem, 2.2vw, 1.5rem);
-      font-weight: 700;
-      color: var(--teal-dark);
-      background: rgba(255, 255, 255, 0.6);
-      transition: all 0.4s ease;
-    }
-    .pipe-step.current {
-      background: var(--teal-mid);
-      color: var(--white);
-      transform: scale(1.08);
-      box-shadow: 0 12px 28px rgba(16, 59, 55, 0.22);
-    }
-    .pipe-arrow {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 20px;
-      color: var(--teal-mid);
-      font-weight: bold;
-    }
-
-    /* ================= SCENE 6: SUMMARY & OUTRO ================= */
-    .outro-card {
-      width: min(920px, 90vw);
-    }
-    .outro-name {
-      font-size: clamp(3.5rem, 10vw, 7.5rem);
-      font-weight: 900;
-      line-height: 0.95;
-      letter-spacing: -0.04em;
-    }
-    .outro-divider {
-      height: 2px;
-      background: var(--teal-dark);
-      margin: 16px 0;
-      width: 100%;
-    }
-    .outro-role-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .outro-role {
-      font-size: clamp(1.2rem, 2.8vw, 2rem);
-      font-weight: 800;
-      letter-spacing: 0.04em;
-    }
-    .outro-skills {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      letter-spacing: 0.16em;
-      opacity: 0.75;
-      margin-top: 10px;
-    }
-    .outro-footer-row {
-      margin-top: 34px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-    .avail-badge {
-      background: var(--teal-mid);
-      color: var(--white);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
-      padding: 10px 18px;
-      border-radius: 999px;
-      letter-spacing: 0.12em;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .avail-dot {
-      width: 8px;
-      height: 8px;
-      background: #4ade80;
-      border-radius: 50%;
-    }
-    .outro-tagline {
-      font-family: 'Playfair Display', serif;
-      font-style: italic;
-      font-size: clamp(1.3rem, 3vw, 2.1rem);
-      color: var(--teal-dark);
-    }
-
-    /* Bottom Replay / Scene Controls */
-    .controls {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 60;
-      display: flex;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.75);
-      backdrop-filter: blur(8px);
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(16, 59, 55, 0.15);
-    }
-    .ctrl-btn {
-      background: transparent;
-      border: none;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--teal-dark);
-      padding: 5px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: background 0.2s, color 0.2s;
-    }
-    .ctrl-btn:hover, .ctrl-btn.active {
-      background: var(--teal-dark);
-      color: var(--white);
-    }
-
-    @keyframes blink {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0; }
+    .grid-pattern {
+      background-image: linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
     }
   </style>
 </head>
-<body>
+<body class="selection:bg-[#ff3b1d] selection:text-white">
 
-  <!-- Background Grid -->
-  <div class="grid-overlay">
-    <div class="grid-v-left"></div>
-    <div class="grid-v-right"></div>
-    <div class="grid-h-top"></div>
-    <div class="grid-h-bottom"></div>
-  </div>
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-50 border-b border-white/[0.07] bg-[#060608]/85 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
+      <a href="#home" class="font-mono-code text-xs font-semibold tracking-[0.22em] text-white uppercase">
+        NIKHIL
+      </a>
+      <nav class="hidden md:flex items-center gap-7 font-mono-code text-[11px] tracking-[0.18em] text-zinc-400">
+        <a href="#home" class="hover:text-white transition">HOME</a>
+        <a href="#about" class="hover:text-white transition">ABOUT</a>
+        <a href="#services" class="hover:text-white transition">SERVICES</a>
+        <a href="#projects" class="hover:text-white transition">PROJECTS</a>
+        <a href="#play" class="hover:text-white transition">PLAY</a>
+        <a href="#contact" class="hover:text-white transition">CONTACT</a>
+      </nav>
+      <label class="cursor-pointer rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 font-mono-code text-[11px] text-zinc-200 hover:border-[#ff3b1d] hover:text-white transition">
+        <span>+ Load Photo</span>
+        <input id="photoUpload" type="file" accept="image/*" class="hidden" />
+      </label>
+    </div>
+  </header>
 
-  <!-- Corner HUD -->
-  <div class="hud hud-tl" id="hud-tl">@nikhilfx</div>
-  <div class="hud hud-tr" id="hud-tr">VIDEO EDITOR — VFX</div>
-  <div class="hud hud-bl" id="hud-bl">00:00:01</div>
-  <div class="hud hud-br" id="hud-br">PORTFOLIO · 2026</div>
-
-  <main class="stage">
-
-    <!-- SCENE 1: HELLO. -->
-    <section class="scene active" id="scene-1">
-      <div class="hello-box" id="hello-box">
-        <span class="hello-text" id="hello-text"></span>
-        <span class="typing-caret" id="typing-caret"></span>
-        <div class="cursor-badge" id="cursor-badge">Nikhil</div>
-      </div>
-    </section>
-
-    <!-- SCENE 2: I'M NIKHIL + PHOTO + VIDEO EDITOR -->
-    <section class="scene" id="scene-2">
-      <div class="hero-wrapper">
-        <div class="portrait-container" id="portrait-container">
-          <img src="https://raw.githubusercontent.com/nikkuanu/Nikhil-hub/main/1795953824167.png" alt="Nikhil Video Editor" id="user-photo" />
-        </div>
-
-        <div class="hero-name-group" id="hero-name-group">
-          <span class="im-label">I'M</span>
-          <h1 class="big-name">NIKHIL</h1>
-          <div class="role-subtag">VIDEO EDITOR · MOTION & REELS</div>
-        </div>
-
-        <div class="role-wipe-box" id="role-wipe-box">
-          <div class="role-wipe-title">
-            VIDEO
-            <span>EDITOR</span>
+  <!-- Hero Section -->
+  <section id="home" class="relative overflow-hidden border-b border-white/[0.07] spotlight-bg">
+    <div class="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-5 pt-12 pb-20 md:grid-cols-12 md:pt-16 md:pb-24">
+      <!-- Particle / Portrait Canvas -->
+      <div class="relative md:col-span-7 flex justify-center">
+        <div class="relative w-full max-w-[540px] aspect-[4/3] overflow-hidden rounded-2xl border border-white/10 bg-[#090a0e] shadow-2xl">
+          <canvas id="portraitCanvas" class="h-full w-full block"></canvas>
+          <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060608] via-transparent to-transparent"></div>
+          <div class="absolute bottom-3 left-3 flex items-center gap-2 rounded-full border border-white/10 bg-black/70 px-3 py-1 font-mono-code text-[10px] text-zinc-300 backdrop-blur">
+            <span class="h-2 w-2 rounded-full bg-[#ff3b1d] animate-pulse"></span>
+            <span id="portraitStatus">LOADING ganesh_black_shirt.png...</span>
           </div>
         </div>
       </div>
-    </section>
 
-    <!-- SCENE 3: INTERACTIVE EDITING MODE TOGGLE -->
-    <section class="scene scene-dark" id="scene-3">
-      <div class="toggle-caption">TOGGLE / CREATIVE CUT MODE</div>
-      <div class="toggle-row">
-        <span class="toggle-state active-label" id="label-off">RAW</span>
-        <div class="switch-pill" id="switch-pill" onclick="toggleEditMode()">
-          <div class="switch-knob"></div>
-        </div>
-        <span class="toggle-state" id="label-on">GRADED</span>
-      </div>
-      <h2 class="toggle-headline" id="toggle-headline">Not just cuts. Pure storytelling.</h2>
-    </section>
-
-    <!-- SCENE 4: WHAT I EDIT -->
-    <section class="scene scene-teal" id="scene-4">
-      <div class="slide-counter" id="slide-counter">01 / 04</div>
-      <h2 class="service-title" id="service-title">Editing <strong>Viral Reels</strong></h2>
-    </section>
-
-    <!-- SCENE 5: WORKFLOW PIPELINE -->
-    <section class="scene" id="scene-5">
-      <div class="work-header">How I edit</div>
-      <div class="pipeline">
-        <div class="pipe-step current" id="step-0">Rough Cut</div>
-        <div class="pipe-arrow">→</div>
-        <div class="pipe-step" id="step-1">VFX & Sync</div>
-        <div class="pipe-arrow">→</div>
-        <div class="pipe-step" id="step-2">Color Grade</div>
-        <div class="pipe-arrow">→</div>
-        <div class="pipe-step" id="step-3">Export 4K</div>
-      </div>
-    </section>
-
-    <!-- SCENE 6: FINAL PORTFOLIO CARD -->
-    <section class="scene" id="scene-6">
-      <div class="outro-card">
-        <h2 class="outro-name">NIKHIL.</h2>
-        <div class="outro-divider"></div>
-        <div class="outro-role-row">
-          <span class="outro-role">VIDEO EDITOR</span>
-          <span class="outro-role">REELS · YT · VFX</span>
-        </div>
-        <div class="outro-skills">
-          CAPCUT PRO &nbsp;·&nbsp; PREMIERE &nbsp;·&nbsp; MOTION GRAPHICS &nbsp;·&nbsp; SOUND DESIGN &nbsp;·&nbsp; COLOR GRADING
-        </div>
-        <div class="outro-footer-row">
-          <a href="#contact" class="avail-badge" onclick="replayAll(); return false;">
-            <span class="avail-dot"></span> AVAILABLE FOR EDITS · REPLAY ↻
+      <!-- Hero Title -->
+      <div class="md:col-span-5 text-left">
+        <p class="font-mono-code text-xs tracking-[0.25em] text-[#ff3b1d] uppercase mb-3">
+          NIKHIL • SYSTEMS &amp; AGENTS
+        </p>
+        <h1 class="font-display text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight hero-gradient-text leading-[0.98]">
+          PORTFOLIO
+        </h1>
+        <p class="mt-4 font-display text-2xl sm:text-3xl font-semibold text-zinc-200">
+          AI Architect
+        </p>
+        <p class="mt-4 text-sm leading-relaxed text-zinc-400 max-w-md">
+          Designing autonomous agent workflows, high-throughput inference pipelines, and resilient enterprise AI products built for real production traffic.
+        </p>
+        <div class="mt-7 flex flex-wrap items-center gap-3">
+          <a href="#projects" class="rounded-lg bg-[#ff3b1d] px-5 py-2.5 font-mono-code text-xs font-medium text-white hover:bg-[#e03216] transition">
+            View Engineering
           </a>
-          <div class="outro-tagline">Let's make your frames unforgettable.</div>
+          <a href="#contact" class="rounded-lg border border-white/15 bg-white/[0.03] px-5 py-2.5 font-mono-code text-xs font-medium text-zinc-200 hover:border-white/35 transition">
+            Get in Touch
+          </a>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-  </main>
+  <!-- About & Tech Stack -->
+  <section id="about" class="border-b border-white/[0.07] py-20">
+    <div class="mx-auto max-w-6xl px-5">
+      <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 items-start">
+        <div class="lg:col-span-5">
+          <p class="font-mono-code text-xs tracking-[0.22em] text-[#ff3b1d] uppercase">ABOUT ME</p>
+          <h2 class="mt-2 font-display text-5xl sm:text-6xl font-bold tracking-tight text-white">
+            Intro
+          </h2>
+        </div>
+        <div class="lg:col-span-7 space-y-4 text-zinc-300 text-sm sm:text-base leading-relaxed">
+          <p>
+            I’m <span class="text-white font-semibold">Nikhil</span>, an AI Architect focused on turning complex LLM capabilities into dependable, observable software systems. My work spans multi-agent orchestration, hybrid vector-graph retrieval, low-latency streaming APIs, and evaluation harnesses that catch regressions before users do.
+          </p>
+          <p class="text-zinc-400">
+            Whether architecting domain-specific copilots or scaling inference infrastructure, I care deeply about deterministic guardrails, clean latency budgets, and shipping things that hold up under pressure.
+          </p>
+        </div>
+      </div>
 
-  <!-- Quick Scene Switcher -->
-  <nav class="controls">
-    <button class="ctrl-btn active" onclick="jumpTo(1)">01 Intro</button>
-    <button class="ctrl-btn" onclick="jumpTo(2)">02 Nikhil</button>
-    <button class="ctrl-btn" onclick="jumpTo(3)">03 Mode</button>
-    <button class="ctrl-btn" onclick="jumpTo(4)">04 Services</button>
-    <button class="ctrl-btn" onclick="jumpTo(5)">05 Workflow</button>
-    <button class="ctrl-btn" onclick="jumpTo(6)">06 Outro</button>
-  </nav>
+      <!-- Tech Stack Cloud -->
+      <div class="mt-14 rounded-2xl border border-white/[0.08] bg-[#0c0d11] p-6 sm:p-8">
+        <div class="mb-5 flex items-center justify-between">
+          <span class="font-mono-code text-[11px] tracking-[0.2em] text-zinc-400 uppercase">STACK &amp; TOOLING</span>
+          <span class="font-mono-code text-[11px] text-zinc-500">PRODUCTION READY</span>
+        </div>
+        <div id="skillTags" class="flex flex-wrap gap-2"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services (CAN DO) -->
+  <section id="services" class="border-b border-white/[0.07] py-20">
+    <div class="mx-auto max-w-6xl px-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <p class="font-mono-code text-xs tracking-[0.22em] text-[#ff3b1d] uppercase">CAPABILITIES</p>
+          <h2 class="mt-2 font-display text-4xl sm:text-5xl font-bold tracking-tight text-white">
+            CAN DO
+          </h2>
+        </div>
+        <p class="font-mono-code text-xs text-zinc-400">01 — 05 CORE TRACKS</p>
+      </div>
+
+      <div class="divide-y divide-white/[0.08] border-y border-white/[0.08]">
+        <div class="group grid grid-cols-12 items-center gap-4 py-6 transition hover:bg-white/[0.02] px-3 rounded-lg">
+          <span class="col-span-2 sm:col-span-1 font-mono-code text-sm text-[#ff3b1d]">01</span>
+          <h3 class="col-span-10 sm:col-span-6 font-display text-lg sm:text-xl font-bold text-white group-hover:translate-x-1 transition">
+            AGENTIC AI &amp; AUTONOMOUS WORKFLOWS
+          </h3>
+          <p class="col-span-12 sm:col-span-5 text-xs sm:text-sm text-zinc-400">
+            Stateful tool-calling graphs, human-in-the-loop checkpoints, and multi-step task execution.
+          </p>
+        </div>
+
+        <div class="group grid grid-cols-12 items-center gap-4 py-6 transition hover:bg-white/[0.02] px-3 rounded-lg">
+          <span class="col-span-2 sm:col-span-1 font-mono-code text-sm text-[#ff3b1d]">02</span>
+          <h3 class="col-span-10 sm:col-span-6 font-display text-lg sm:text-xl font-bold text-white group-hover:translate-x-1 transition">
+            ENTERPRISE AI &amp; PRIVATE KNOWLEDGE SYSTEMS
+          </h3>
+          <p class="col-span-12 sm:col-span-5 text-xs sm:text-sm text-zinc-400">
+            Hybrid search, permission-aware RAG pipelines, citation grounding, and continuous evals.
+          </p>
+        </div>
+
+        <div class="group grid grid-cols-12 items-center gap-4 py-6 transition hover:bg-white/[0.02] px-3 rounded-lg">
+          <span class="col-span-2 sm:col-span-1 font-mono-code text-sm text-[#ff3b1d]">03</span>
+          <h3 class="col-span-10 sm:col-span-6 font-display text-lg sm:text-xl font-bold text-white group-hover:translate-x-1 transition">
+            REAL-TIME VOICE AI &amp; CONVERSATIONAL SYSTEMS
+          </h3>
+          <p class="col-span-12 sm:col-span-5 text-xs sm:text-sm text-zinc-400">
+            Low-latency streaming ASR/TTS, turn-taking orchestration, and natural interruption handling.
+          </p>
+        </div>
+
+        <div class="group grid grid-cols-12 items-center gap-4 py-6 transition hover:bg-white/[0.02] px-3 rounded-lg">
+          <span class="col-span-2 sm:col-span-1 font-mono-code text-sm text-[#ff3b1d]">04</span>
+          <h3 class="col-span-10 sm:col-span-6 font-display text-lg sm:text-xl font-bold text-white group-hover:translate-x-1 transition">
+            ADVANCED AI RESEARCH &amp; INTELLIGENT VISION
+          </h3>
+          <p class="col-span-12 sm:col-span-5 text-xs sm:text-sm text-zinc-400">
+            Multimodal inspection, custom fine-tuning, and domain-adapted vision-language pipelines.
+          </p>
+        </div>
+
+        <div class="group grid grid-cols-12 items-center gap-4 py-6 transition hover:bg-white/[0.02] px-3 rounded-lg">
+          <span class="col-span-2 sm:col-span-1 font-mono-code text-sm text-[#ff3b1d]">05</span>
+          <h3 class="col-span-10 sm:col-span-6 font-display text-lg sm:text-xl font-bold text-white group-hover:translate-x-1 transition">
+            EDGE AI &amp; INTELLIGENT HARDWARE
+          </h3>
+          <p class="col-span-12 sm:col-span-5 text-xs sm:text-sm text-zinc-400">
+            Quantized models, on-device inference, and tight memory-compute optimization.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Engineering / Projects -->
+  <section id="projects" class="border-b border-white/[0.07] py-20">
+    <div class="mx-auto max-w-6xl px-5">
+      <div class="mb-12">
+        <p class="font-mono-code text-xs tracking-[0.22em] text-[#ff3b1d] uppercase">SELECTED WORK</p>
+        <h2 class="mt-2 font-display text-4xl sm:text-5xl font-bold tracking-tight text-white">
+          FEATURED ENGINEERING
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <article class="rounded-2xl border border-white/[0.08] bg-[#0c0d11] p-6 hover:border-white/20 transition">
+          <div class="mb-4 aspect-video rounded-xl border border-white/[0.06] bg-gradient-to-br from-zinc-900 via-[#11131a] to-black p-5 flex flex-col justify-between">
+            <span class="w-fit rounded bg-[#ff3b1d]/15 border border-[#ff3b1d]/30 px-2.5 py-0.5 font-mono-code text-[10px] text-[#ff3b1d]">
+              01 • AI SYSTEMS
+            </span>
+            <div>
+              <div class="font-mono-code text-xs text-zinc-400">LIVE TELEMETRY &amp; RUBRIC ENGINE</div>
+              <div class="font-display text-2xl font-bold text-white mt-1">VYOMAN Interviewer</div>
+            </div>
+          </div>
+          <h3 class="font-display text-xl font-bold text-white">VYOMAN Interviewer</h3>
+          <p class="mt-2 text-sm text-zinc-400 leading-relaxed">
+            Voice-enabled technical and behavioral interview platform with adaptive follow-up questioning, structured scoring rubrics, and real-time candidate feedback.
+          </p>
+        </article>
+
+        <article class="rounded-2xl border border-white/[0.08] bg-[#0c0d11] p-6 hover:border-white/20 transition">
+          <div class="mb-4 aspect-video rounded-xl border border-white/[0.06] bg-gradient-to-br from-zinc-900 via-[#121018] to-black p-5 flex flex-col justify-between">
+            <span class="w-fit rounded bg-[#ff3b1d]/15 border border-[#ff3b1d]/30 px-2.5 py-0.5 font-mono-code text-[10px] text-[#ff3b1d]">
+              02 • RESEARCH ACCELERATOR
+            </span>
+            <div>
+              <div class="font-mono-code text-xs text-zinc-400">SEMANTIC SYNTHESIS &amp; CITATION GRAPH</div>
+              <div class="font-display text-2xl font-bold text-white mt-1">CATALYST.AI</div>
+            </div>
+          </div>
+          <h3 class="font-display text-xl font-bold text-white">CATALYST.AI</h3>
+          <p class="mt-2 text-sm text-zinc-400 leading-relaxed">
+            Accelerates literature discovery and hypothesis synthesis with multi-hop document retrieval, structured claim extraction, and source-verified summaries.
+          </p>
+        </article>
+
+        <article class="rounded-2xl border border-white/[0.08] bg-[#0c0d11] p-6 hover:border-white/20 transition">
+          <div class="mb-4 aspect-video rounded-xl border border-white/[0.06] bg-gradient-to-br from-zinc-900 via-[#0e1518] to-black p-5 flex flex-col justify-between">
+            <span class="w-fit rounded bg-[#ff3b1d]/15 border border-[#ff3b1d]/30 px-2.5 py-0.5 font-mono-code text-[10px] text-[#ff3b1d]">
+              03 • ADAPTIVE LEARNING
+            </span>
+            <div>
+              <div class="font-mono-code text-xs text-zinc-400">SPACED REPETITION &amp; PACE PLANNER</div>
+              <div class="font-display text-2xl font-bold text-white mt-1">AI Daily Study Planner</div>
+            </div>
+          </div>
+          <h3 class="font-display text-xl font-bold text-white">AI Daily Study Planner</h3>
+          <p class="mt-2 text-sm text-zinc-400 leading-relaxed">
+            Personalized study scheduling engine that adapts daily targets based on retention signals, syllabus deadlines, and topic mastery.
+          </p>
+        </article>
+
+        <article class="rounded-2xl border border-white/[0.08] bg-[#0c0d11] p-6 hover:border-white/20 transition">
+          <div class="mb-4 aspect-video rounded-xl border border-white/[0.06] bg-gradient-to-br from-zinc-900 via-[#151210] to-black p-5 flex flex-col justify-between">
+            <span class="w-fit rounded bg-[#ff3b1d]/15 border border-[#ff3b1d]/30 px-2.5 py-0.5 font-mono-code text-[10px] text-[#ff3b1d]">
+              04 • CONSUMER &amp; LOGISTICS
+            </span>
+            <div>
+              <div class="font-mono-code text-xs text-zinc-400">SMART CARE &amp; ROUTING SYSTEMS</div>
+              <div class="font-display text-2xl font-bold text-white mt-1">PETSTA &amp; PARCELFLOW</div>
+            </div>
+          </div>
+          <h3 class="font-display text-xl font-bold text-white">PETSTA &amp; PARCELFLOW</h3>
+          <p class="mt-2 text-sm text-zinc-400 leading-relaxed">
+            Full-stack products pairing intuitive consumer experiences with intelligent recommendations, automated triage, and real-time operational visibility.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Playground: BREAK IT IF YOU CAN -->
+  <section id="play" class="border-b border-white/[0.07] py-20 grid-pattern">
+    <div class="mx-auto max-w-5xl px-5">
+      <div class="text-center mb-8">
+        <p class="font-mono-code text-xs tracking-[0.24em] text-[#ff3b1d] uppercase">
+          BREAK IT IF YOU CAN
+        </p>
+        <p class="mt-2 text-xs sm:text-sm text-zinc-400 max-w-xl mx-auto">
+          Move your mouse or drag to disturb the dot-matrix banner — or hit <span class="text-white font-medium">Break Bricks</span> to test your reflexes.
+        </p>
+      </div>
+
+      <div class="rounded-2xl border border-white/10 bg-[#07080b] p-4 sm:p-6 shadow-2xl">
+        <div class="relative overflow-hidden rounded-xl border border-white/[0.06] bg-[#050507]">
+          <canvas id="matrixCanvas" class="w-full h-[240px] sm:h-[290px] block cursor-crosshair"></canvas>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 font-mono-code text-xs text-zinc-400">
+            <span>SCORE: <strong id="gameScore" class="text-white">0</strong></span>
+            <span>•</span>
+            <span id="gameStatus" class="text-[#ff3b1d]">DOT MATRIX MODE</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="toggleModeBtn" class="rounded-lg bg-[#ff3b1d] px-4 py-2 font-mono-code text-xs font-medium text-white hover:bg-[#e03216] transition">
+              Break Bricks
+            </button>
+            <button id="resetMatrixBtn" class="rounded-lg border border-white/15 bg-white/[0.04] px-3.5 py-2 font-mono-code text-xs text-zinc-300 hover:text-white transition">
+              Reset
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact" class="py-20">
+    <div class="mx-auto max-w-6xl px-5">
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 items-start">
+        <div class="lg:col-span-7">
+          <p class="font-mono-code text-xs tracking-[0.22em] text-[#ff3b1d] uppercase">
+            AVAILABLE FOR ARCHITECTURE &amp; ADVISORY
+          </p>
+          <h2 class="mt-3 font-display text-4xl sm:text-6xl font-bold tracking-tight text-white leading-[1.03]">
+            LET’S BUILD INTELLIGENT SYSTEMS.
+          </h2>
+          <p class="mt-4 text-sm sm:text-base text-zinc-400 max-w-xl leading-relaxed">
+            Available for AI architecture consulting, autonomous agent design, and enterprise RAG &amp; inference infrastructure.
+          </p>
+          <div class="mt-7 flex flex-wrap items-center gap-3">
+            <a href="mailto:nikhil.ai@example.com" class="rounded-lg bg-[#ff3b1d] px-5 py-2.5 font-mono-code text-xs font-medium text-white hover:bg-[#e03216] transition">
+              Send an Email
+            </a>
+            <button id="copyEmailBtn" class="rounded-lg border border-white/15 bg-white/[0.04] px-4 py-2.5 font-mono-code text-xs text-zinc-200 hover:border-white/35 transition">
+              Copy Email
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 rounded-2xl border border-white/[0.08] bg-[#0c0d11] p-6 space-y-5 font-mono-code text-xs">
+          <div>
+            <div class="text-[10px] tracking-[0.2em] text-zinc-500 uppercase">EMAIL</div>
+            <div id="emailText" class="mt-1 text-zinc-200">nikhil.ai@example.com</div>
+          </div>
+          <div class="border-t border-white/[0.07] pt-4">
+            <div class="text-[10px] tracking-[0.2em] text-zinc-500 uppercase">BASED IN</div>
+            <div class="mt-1 text-zinc-200">India • Global / Remote</div>
+          </div>
+          <div class="border-t border-white/[0.07] pt-4">
+            <div class="text-[10px] tracking-[0.2em] text-zinc-500 uppercase">FOCUS AREAS</div>
+            <div class="mt-1 text-zinc-200">Agent orchestration • RAG • Inference</div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="mt-16 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-white/[0.07] pt-6 font-mono-code text-[11px] text-zinc-500">
+        <span>© 2026 Nikhil. All rights reserved.</span>
+        <a href="#home" class="hover:text-white transition">Back to Top ↑</a>
+      </footer>
+    </div>
+  </section>
 
   <script>
-    const scenes = [1, 2, 3, 4, 5, 6];
-    let timers = [];
-    let currentScene = 1;
+    // Primary image source from GitHub repo (Nikhil-hub / main / ganesh_black_shirt.png)
+    const GITHUB_PORTRAIT_URL =
+      "https://raw.githubusercontent.com/Nikhil-hub/Nikhil-hub/main/ganesh_black_shirt.png";
 
-    function clearAllTimers() {
-      timers.forEach(t => clearTimeout(t));
-      timers = [];
+    // 1. Populate Skills
+    const skills = [
+      "Multi-Agent", "Tool Calling", "Data Pipelines", "Python", "Rust", "LangGraph", "LangChain", "vLLM",
+      "PyTorch", "LlamaIndex", "Hybrid Search", "FAISS", "Pinecone", "Qdrant", "Redis", "Celery",
+      "FastAPI", "Ray", "Docker", "Kubernetes", "OpenTelemetry", "Eval Harnesses", "ONNX", "TensorRT",
+      "Voice AI", "WebSockets", "RAGAS", "Prompt Engineering", "System Design", "Git"
+    ];
+    const skillsContainer = document.getElementById("skillTags");
+    skills.forEach(skill => {
+      const span = document.createElement("span");
+      span.className = "rounded-md border border-white/[0.08] bg-white/[0.02] px-3 py-1.5 font-mono-code text-[11px] text-zinc-300 hover:border-[#ff3b1d]/60 hover:text-white transition";
+      span.textContent = skill;
+      skillsContainer.appendChild(span);
+    });
+
+    // 2. Copy Email
+    document.getElementById("copyEmailBtn").addEventListener("click", (e) => {
+      const email = document.getElementById("emailText").textContent.trim();
+      navigator.clipboard?.writeText(email);
+      e.target.textContent = "Copied!";
+      setTimeout(() => (e.target.textContent = "Copy Email"), 1600);
+    });
+
+    // 3. Portrait Particle Canvas
+    const portraitCanvas = document.getElementById("portraitCanvas");
+    const pCtx = portraitCanvas.getContext("2d");
+    const portraitStatus = document.getElementById("portraitStatus");
+    let particles = [];
+    const mouse = { x: -9999, y: -9999, radius: 75 };
+
+    function resizePortrait() {
+      const rect = portraitCanvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      portraitCanvas.width = rect.width * dpr;
+      portraitCanvas.height = rect.height * dpr;
+      pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w: rect.width, h: rect.height };
     }
 
-    function updateHudColor(isDark) {
-      const color = isDark ? '#ffffff' : '#103b37';
-      document.querySelectorAll('.hud').forEach(el => el.style.color = color);
-    }
+    function buildParticlesFromImage(img) {
+      const { w, h } = resizePortrait();
+      const off = document.createElement("canvas");
+      const oCtx = off.getContext("2d");
+      const step = 6;
+      const cols = Math.floor(w / step);
+      const rows = Math.floor(h / step);
+      off.width = cols;
+      off.height = rows;
 
-    function setActiveScene(num) {
-      currentScene = num;
-      scenes.forEach(s => {
-        document.getElementById(`scene-${s}`).classList.toggle('active', s === num);
-      });
-      document.querySelectorAll('.ctrl-btn').forEach((btn, idx) => {
-        btn.classList.toggle('active', idx + 1 === num);
-      });
-      updateHudColor(num === 3 || num === 4);
-    }
+      oCtx.fillStyle = "#000";
+      oCtx.fillRect(0, 0, cols, rows);
 
-    // Scene 1: Type "HELLO."
-    function runScene1() {
-      setActiveScene(1);
-      const word = "HELLO.";
-      const textEl = document.getElementById('hello-text');
-      const boxEl = document.getElementById('hello-box');
-      const badgeEl = document.getElementById('cursor-badge');
-      textEl.textContent = "";
-      boxEl.classList.remove('selected');
-      badgeEl.classList.remove('show');
+      if (img) {
+        const scale = Math.max(cols / img.width, rows / img.height);
+        const iw = img.width * scale;
+        const ih = img.height * scale;
+        const ix = (cols - iw) / 2;
+        const iy = (rows - ih) / 2;
+        oCtx.drawImage(img, ix, iy, iw, ih);
+      } else {
+        oCtx.fillStyle = "#ffffff";
+        oCtx.beginPath();
+        oCtx.arc(cols * 0.5, rows * 0.36, Math.min(cols, rows) * 0.16, 0, Math.PI * 2);
+        oCtx.fill();
 
-      word.split('').forEach((char, i) => {
-        timers.push(setTimeout(() => {
-          textEl.textContent += char;
-        }, i * 160));
-      });
-
-      timers.push(setTimeout(() => {
-        boxEl.classList.add('selected');
-        badgeEl.classList.add('show');
-      }, 1150));
-
-      timers.push(setTimeout(() => runScene2(), 2400));
-    }
-
-    // Scene 2: Nikhil Photo + Name + Video Editor Wipe
-    function runScene2() {
-      setActiveScene(2);
-      const portrait = document.getElementById('portrait-container');
-      const nameGroup = document.getElementById('hero-name-group');
-      const roleWipe = document.getElementById('role-wipe-box');
-
-      portrait.classList.remove('reveal');
-      nameGroup.classList.remove('show');
-      roleWipe.classList.remove('show');
-
-      timers.push(setTimeout(() => portrait.classList.add('reveal'), 150));
-      timers.push(setTimeout(() => nameGroup.classList.add('show'), 450));
-
-      timers.push(setTimeout(() => {
-        nameGroup.classList.remove('show');
-        roleWipe.classList.add('show');
-      }, 2400));
-
-      timers.push(setTimeout(() => runScene3(), 4400));
-    }
-
-    // Scene 3: Toggle Switch
-    let editModeOn = false;
-    function toggleEditMode(forceState) {
-      editModeOn = typeof forceState === 'boolean' ? forceState : !editModeOn;
-      const pill = document.getElementById('switch-pill');
-      const headline = document.getElementById('toggle-headline');
-      const offLbl = document.getElementById('label-off');
-      const onLbl = document.getElementById('label-on');
-
-      pill.classList.toggle('on', editModeOn);
-      offLbl.classList.toggle('active-label', !editModeOn);
-      onLbl.classList.toggle('active-label', editModeOn);
-      headline.textContent = editModeOn
-        ? "Cinematic pacing & clean VFX."
-        : "Not just cuts. Pure storytelling.";
-    }
-
-    function runScene3() {
-      setActiveScene(3);
-      toggleEditMode(false);
-      timers.push(setTimeout(() => toggleEditMode(true), 1000));
-      timers.push(setTimeout(() => runScene4(), 2600));
-    }
-
-    // Scene 4: Services Carousel
-    function runScene4() {
-      setActiveScene(4);
-      const services = [
-        { num: "01 / 04", html: "Editing <strong>Viral Reels</strong>" },
-        { num: "02 / 04", html: "Crafting <strong>YouTube Videos</strong>" },
-        { num: "03 / 04", html: "Adding <strong>Motion & VFX</strong>" },
-        { num: "04 / 04", html: "Mastering <strong>Sound & Color</strong>" }
-      ];
-      const counterEl = document.getElementById('slide-counter');
-      const titleEl = document.getElementById('service-title');
-
-      services.forEach((item, idx) => {
-        timers.push(setTimeout(() => {
-          counterEl.textContent = item.num;
-          titleEl.innerHTML = item.html;
-        }, idx * 750));
-      });
-
-      timers.push(setTimeout(() => runScene5(), 3200));
-    }
-
-    // Scene 5: Workflow Steps
-    function runScene5() {
-      setActiveScene(5);
-      for (let i = 0; i < 4; i++) {
-        timers.push(setTimeout(() => {
-          for (let j = 0; j < 4; j++) {
-            document.getElementById(`step-${j}`).classList.toggle('current', j === i);
-          }
-        }, i * 650));
+        oCtx.beginPath();
+        oCtx.ellipse(cols * 0.5, rows * 0.78, Math.min(cols, rows) * 0.3, Math.min(cols, rows) * 0.24, 0, Math.PI, Math.PI * 2);
+        oCtx.fill();
       }
-      timers.push(setTimeout(() => runScene6(), 2900));
+
+      const data = oCtx.getImageData(0, 0, cols, rows).data;
+      particles = [];
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const idx = (y * cols + x) * 4;
+          const brightness = (data[idx] + data[idx + 1] + data[idx + 2]) / 3;
+          if (brightness > 65 && Math.random() > 0.18) {
+            const tx = x * step + step / 2;
+            const ty = y * step + step / 2;
+            particles.push({
+              x: Math.random() * w,
+              y: Math.random() * h,
+              tx,
+              ty,
+              vx: 0,
+              vy: 0,
+              size: Math.max(1.1, (brightness / 255) * 2.2),
+              alpha: Math.min(1, 0.35 + (brightness / 255) * 0.65)
+            });
+          }
+        }
+      }
     }
 
-    // Scene 6: Final Card
-    function runScene6() {
-      setActiveScene(6);
+    let currentImg = null;
+    buildParticlesFromImage(null);
+
+    function loadGitHubPortrait(url) {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        currentImg = img;
+        buildParticlesFromImage(img);
+        portraitStatus.textContent = "PARTICLE PORTRAIT • ganesh_black_shirt.png";
+      };
+      img.onerror = () => {
+        // Fallback if repo name differs from username or CORS blocks direct fetch
+        portraitStatus.textContent = "USE '+ LOAD PHOTO' FOR ganesh_black_shirt.png";
+      };
+      img.src = url;
     }
 
-    function jumpTo(sceneNum) {
-      clearAllTimers();
-      if (sceneNum === 1) runScene1();
-      if (sceneNum === 2) runScene2();
-      if (sceneNum === 3) runScene3();
-      if (sceneNum === 4) runScene4();
-      if (sceneNum === 5) runScene5();
-      if (sceneNum === 6) runScene6();
+    loadGitHubPortrait(GITHUB_PORTRAIT_URL);
+
+    document.getElementById("photoUpload").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          currentImg = img;
+          buildParticlesFromImage(img);
+          portraitStatus.textContent = `PARTICLE PORTRAIT • ${file.name}`;
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    portraitCanvas.addEventListener("mousemove", (e) => {
+      const rect = portraitCanvas.getBoundingClientRect();
+      mouse.x = e.clientX - rect.left;
+      mouse.y = e.clientY - rect.top;
+    });
+    portraitCanvas.addEventListener("mouseleave", () => {
+      mouse.x = -9999;
+      mouse.y = -9999;
+    });
+
+    function animateParticles() {
+      const w = portraitCanvas.clientWidth;
+      const h = portraitCanvas.clientHeight;
+      pCtx.clearRect(0, 0, w, h);
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const dx = mouse.x - p.x;
+        const dy = mouse.y - p.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < mouse.radius && dist > 0) {
+          const force = (mouse.radius - dist) / mouse.radius;
+          p.vx -= (dx / dist) * force * 4.5;
+          p.vy -= (dy / dist) * force * 4.5;
+        }
+
+        p.vx += (p.tx - p.x) * 0.045;
+        p.vy += (p.ty - p.y) * 0.045;
+        p.vx *= 0.84;
+        p.vy *= 0.84;
+        p.x += p.vx;
+        p.y += p.vy;
+
+        pCtx.fillStyle = `rgba(235, 238, 245, ${p.alpha})`;
+        pCtx.beginPath();
+        pCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        pCtx.fill();
+      }
+
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    // 4. Dot-Matrix "AI THAT SHIPS" + Brick Breaker Mode
+    const matrixCanvas = document.getElementById("matrixCanvas");
+    const mCtx = matrixCanvas.getContext("2d");
+    const toggleModeBtn = document.getElementById("toggleModeBtn");
+    const resetMatrixBtn = document.getElementById("resetMatrixBtn");
+    const gameScoreEl = document.getElementById("gameScore");
+    const gameStatusEl = document.getElementById("gameStatus");
+
+    let matrixDots = [];
+    let brickMode = false;
+    let score = 0;
+    let bricks = [];
+    let paddle = { x: 0, y: 0, w: 96, h: 10 };
+    let ball = { x: 0, y: 0, vx: 3.6, vy: -3.6, r: 6 };
+    const mMouse = { x: -9999, y: -9999 };
+
+    function initMatrixDots() {
+      const rect = matrixCanvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      matrixCanvas.width = rect.width * dpr;
+      matrixCanvas.height = rect.height * dpr;
+      mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const off = document.createElement("canvas");
+      const oCtx = off.getContext("2d");
+      off.width = rect.width;
+      off.height = rect.height;
+
+      oCtx.fillStyle = "#ffffff";
+      oCtx.textAlign = "center";
+      oCtx.textBaseline = "middle";
+      const fontSize = Math.min(rect.width * 0.14, 78);
+      oCtx.font = `900 ${fontSize}px "Space Grotesk", sans-serif`;
+      oCtx.fillText("AI THAT SHIPS", rect.width / 2, rect.height / 2);
+
+      const imgData = oCtx.getImageData(0, 0, off.width, off.height).data;
+      matrixDots = [];
+      const gap = 7;
+
+      for (let y = 4; y < rect.height - 4; y += gap) {
+        for (let x = 4; x < rect.width - 4; x += gap) {
+          const idx = (Math.floor(y) * off.width + Math.floor(x)) * 4;
+          if (imgData[idx + 3] > 110) {
+            matrixDots.push({
+              x,
+              y,
+              ox: x,
+              oy: y,
+              vx: 0,
+              vy: 0,
+              alive: true
+            });
+          }
+        }
+      }
     }
 
-    function replayAll() {
-      jumpTo(1);
+    function setupBricks() {
+      const w = matrixCanvas.clientWidth;
+      const h = matrixCanvas.clientHeight;
+      score = 0;
+      gameScoreEl.textContent = score;
+      paddle.w = Math.max(76, Math.min(120, w * 0.15));
+      paddle.x = (w - paddle.w) / 2;
+      paddle.y = h - 24;
+      ball = { x: w / 2, y: h - 45, vx: 3.5, vy: -3.5, r: 6 };
+
+      bricks = [];
+      const cols = 8;
+      const rows = 3;
+      const pad = 8;
+      const usableW = w - pad * (cols + 1);
+      const bw = usableW / cols;
+      const bh = 14;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          bricks.push({
+            x: pad + c * (bw + pad),
+            y: 22 + r * (bh + pad),
+            w: bw,
+            h: bh,
+            hit: false
+          });
+        }
+      }
     }
 
-    // Live Timecode in Bottom Left HUD
-    let seconds = 1;
-    setInterval(() => {
-      seconds++;
-      const hrs = String(Math.floor(seconds / 3600)).padStart(2, '0');
-      const mins = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
-      const secs = String(seconds % 60).padStart(2, '0');
-      document.getElementById('hud-bl').textContent = `${hrs}:${mins}:${secs}`;
-    }, 1000);
+    initMatrixDots();
 
-    // Start animation on load
-    window.addEventListener('DOMContentLoaded', runScene1);
+    matrixCanvas.addEventListener("mousemove", (e) => {
+      const rect = matrixCanvas.getBoundingClientRect();
+      mMouse.x = e.clientX - rect.left;
+      mMouse.y = e.clientY - rect.top;
+      if (brickMode) {
+        paddle.x = Math.max(0, Math.min(rect.width - paddle.w, mMouse.x - paddle.w / 2));
+      }
+    });
+    matrixCanvas.addEventListener("mouseleave", () => {
+      mMouse.x = -9999;
+      mMouse.y = -9999;
+    });
+
+    toggleModeBtn.addEventListener("click", () => {
+      brickMode = !brickMode;
+      if (brickMode) {
+        setupBricks();
+        toggleModeBtn.textContent = "Exit Bricks";
+        gameStatusEl.textContent = "BRICK BREAKER ACTIVE";
+      } else {
+        toggleModeBtn.textContent = "Break Bricks";
+        gameStatusEl.textContent = "DOT MATRIX MODE";
+      }
+    });
+
+    resetMatrixBtn.addEventListener("click", () => {
+      initMatrixDots();
+      if (brickMode) setupBricks();
+    });
+
+    function animateMatrix() {
+      const w = matrixCanvas.clientWidth;
+      const h = matrixCanvas.clientHeight;
+      mCtx.clearRect(0, 0, w, h);
+
+      for (const d of matrixDots) {
+        const dx = mMouse.x - d.x;
+        const dy = mMouse.y - d.y;
+        const dist = Math.hypot(dx, dy);
+        if (!brickMode && dist < 52 && dist > 0) {
+          const f = (52 - dist) / 52;
+          d.vx -= (dx / dist) * f * 3.8;
+          d.vy -= (dy / dist) * f * 3.8;
+        }
+        d.vx += (d.ox - d.x) * 0.06;
+        d.vy += (d.oy - d.y) * 0.06;
+        d.vx *= 0.85;
+        d.vy *= 0.85;
+        d.x += d.vx;
+        d.y += d.vy;
+
+        mCtx.fillStyle = brickMode ? "rgba(255,255,255,0.16)" : "rgba(244,244,246,0.9)";
+        mCtx.beginPath();
+        mCtx.arc(d.x, d.y, 1.8, 0, Math.PI * 2);
+        mCtx.fill();
+      }
+
+      if (brickMode) {
+        let remaining = 0;
+        for (const b of bricks) {
+          if (b.hit) continue;
+          remaining++;
+          mCtx.fillStyle = "#ff3b1d";
+          mCtx.fillRect(b.x, b.y, b.w, b.h);
+
+          if (
+            ball.x + ball.r > b.x &&
+            ball.x - ball.r < b.x + b.w &&
+            ball.y + ball.r > b.y &&
+            ball.y - ball.r < b.y + b.h
+          ) {
+            b.hit = true;
+            ball.vy *= -1;
+            score += 10;
+            gameScoreEl.textContent = score;
+          }
+        }
+        if (remaining === 0) setupBricks();
+
+        mCtx.fillStyle = "#ffffff";
+        mCtx.fillRect(paddle.x, paddle.y, paddle.w, paddle.h);
+
+        ball.x += ball.vx;
+        ball.y += ball.vy;
+
+        if (ball.x - ball.r < 0 || ball.x + ball.r > w) ball.vx *= -1;
+        if (ball.y - ball.r < 0) ball.vy *= -1;
+
+        if (
+          ball.vy > 0 &&
+          ball.y + ball.r >= paddle.y &&
+          ball.y - ball.r <= paddle.y + paddle.h &&
+          ball.x >= paddle.x &&
+          ball.x <= paddle.x + paddle.w
+        ) {
+          ball.vy = -Math.abs(ball.vy);
+          const hitOffset = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2);
+          ball.vx = hitOffset * 4.5;
+        }
+
+        if (ball.y - ball.r > h) {
+          ball.x = w / 2;
+          ball.y = h - 45;
+          ball.vx = 3.5;
+          ball.vy = -3.5;
+        }
+
+        mCtx.fillStyle = "#ff3b1d";
+        mCtx.beginPath();
+        mCtx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+        mCtx.fill();
+      }
+
+      requestAnimationFrame(animateMatrix);
+    }
+    animateMatrix();
+
+    window.addEventListener("resize", () => {
+      buildParticlesFromImage(currentImg);
+      initMatrixDots();
+      if (brickMode) setupBricks();
+    });
   </script>
 </body>
 </html>
