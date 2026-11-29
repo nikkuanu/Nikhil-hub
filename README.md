@@ -1,462 +1,462 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Local Resource & Utility Directory</title>
-    <style>
-        :root {
-            --primary: #2563eb;
-            --primary-hover: #1d4ed8;
-            --bg-color: #f8fafc;
-            --card-bg: #ffffff;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-            --border: #e2e8f0;
-            --radius: 12px;
-        }
+import json
+import os
+import shutil
+import time
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Dict, List, Optional
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-        }
+import requests
+from apscheduler.schedulers.background import BackgroundScheduler
+from fastapi import FastAPI
+from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
+from google import genai
+from google.auth.transport.requests import Request
+from google.oauth2.credentials import Credentials
+from google_auth_oauthlib.flow import InstalledAppFlow
+from googleapiclient.discovery import build
+from googleapiclient.http import MediaFileUpload
+from pydantic import BaseModel
 
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
+app = FastAPI(title="AI Mission Control — Multi-Channel Auto-Publisher")
 
-        /* Authentication Container */
-        #auth-container {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(15, 23, 42, 0.6);
-            backdrop-filter: blur(4px);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-            padding: 1rem;
-        }
+YT_SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
+QUEUE_DIR = Path(os.getenv("VIDEO_QUEUE_DIR", "video_queue"))
+PUBLISHED_DIR = QUEUE_DIR / "published"
+QUEUE_DIR.mkdir(parents=True, exist_ok=True)
+PUBLISHED_DIR.mkdir(parents=True, exist_ok=True)
 
-        .auth-card {
-            background: var(--card-bg);
-            width: 100%;
-            max-width: 400px;
-            padding: 2.5rem 2rem;
-            border-radius: var(--radius);
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-            text-align: center;
-        }
+# Serves queued videos publicly if PUBLIC_BASE_URL points to this server
+app.mount("/media", StaticFiles(directory=str(QUEUE_DIR)), name="media")
 
-        .auth-card h2 {
-            margin-bottom: 0.5rem;
-            font-size: 1.5rem;
-            color: var(--text-main);
-        }
+AGENTS: List[Dict[str, str]] = [
+    {"name": "Rudra", "role": "CEO Orchestrator", "status": "Active"},
+    {"name": "Nova", "role": "AI Copy & Hook Strategist (Gemini)", "status": "Ready"},
+    {"name": "Reel", "role": "Video Queue Manager", "status": "Monitoring"},
+    {"name": "Spark", "role": "Multi-Channel Publisher", "status": "Scheduled"},
+    {"name": "Oracle", "role": "Audit & Status Logger", "status": "Online"},
+]
 
-        .auth-card p {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            margin-bottom: 1.5rem;
-        }
+ACTIVITY_LOG: List[Dict[str, str]] = [
+    {
+        "time": datetime.now().strftime("%H:%M:%S"),
+        "agent": "Rudra (CEO)",
+        "message": "Mission Control initialized. Multi-channel scheduler & Gemini copywriter armed.",
+    }
+]
 
-        .input-group {
-            margin-bottom: 1.25rem;
-            text-align: left;
-        }
 
-        .input-group label {
-            display: block;
-            font-size: 0.85rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-            color: var(--text-main);
-        }
+def log_event(agent: str, message: str) -> None:
+    ACTIVITY_LOG.insert(
+        0,
+        {
+            "time": datetime.now().strftime("%H:%M:%S"),
+            "agent": agent,
+            "message": message,
+        },
+    )
+    del ACTIVITY_LOG[150:]
 
-        .input-group input {
-            width: 100%;
-            padding: 0.75rem 1rem;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            font-size: 1rem;
-            outline: none;
-            transition: border-color 0.2s;
-        }
 
-        .input-group input:focus {
-            border-color: var(--primary);
-        }
-
-        .btn {
-            width: 100%;
-            padding: 0.75rem;
-            background-color: var(--primary);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
-
-        .btn:hover {
-            background-color: var(--primary-hover);
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        /* Main App Layout */
-        #app-container {
-            width: 100%;
-            max-width: 800px;
-            min-height: 100vh;
-            background: var(--card-bg);
-            display: flex;
-            flex-direction: column;
-            box-shadow: 0 0 15px rgba(0,0,0,0.05);
-        }
-
-        header {
-            padding: 1.5rem;
-            border-bottom: 1px solid var(--border);
-            text-align: center;
-            background: #ffffff;
-            position: sticky;
-            top: 0;
-            z-index: 10;
-        }
-
-        header h1 {
-            font-size: 1.25rem;
-            color: var(--text-main);
-            margin-bottom: 0.25rem;
-        }
-
-        header p {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-        }
-
-        .content {
-            padding: 1.5rem;
-            flex: 1;
-        }
-
-        /* Search & Filters */
-        .search-bar {
-            width: 100%;
-            padding: 0.75rem 1rem;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            font-size: 0.95rem;
-            margin-bottom: 1rem;
-            outline: none;
-        }
-
-        .search-bar:focus {
-            border-color: var(--primary);
-        }
-
-        .categories {
-            display: flex;
-            gap: 0.5rem;
-            overflow-x: auto;
-            padding-bottom: 0.5rem;
-            margin-bottom: 1.5rem;
-            scrollbar-width: none;
-        }
-
-        .categories::-webkit-scrollbar {
-            display: none;
-        }
-
-        .category-btn {
-            padding: 0.5rem 1rem;
-            background: var(--bg-color);
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 500;
-            color: var(--text-muted);
-            cursor: pointer;
-            white-space: nowrap;
-            transition: all 0.2s;
-        }
-
-        .category-btn.active, .category-btn:hover {
-            background: var(--primary);
-            color: white;
-            border-color: var(--primary);
-        }
-
-        /* Directory Cards List */
-        .directory-list {
-            display: grid;
-            gap: 1rem;
-        }
-
-        .directory-card {
-            background: #ffffff;
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 1rem 1.25rem;
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-            transition: transform 0.1s, box-shadow 0.1s;
-        }
-
-        .directory-card:hover {
-            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-        }
-
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-        }
-
-        .card-title {
-            font-size: 1rem;
-            font-weight: 600;
-            color: var(--text-main);
-        }
-
-        .card-badge {
-            font-size: 0.7rem;
-            padding: 0.2rem 0.5rem;
-            border-radius: 4px;
-            font-weight: 600;
-            text-transform: uppercase;
-        }
-
-        .badge-emergency { background: #fee2e2; color: #991b1b; }
-        .badge-education { background: #e0f2fe; color: #0369a1; }
-        .badge-utilities { background: #fef3c7; color: #92400e; }
-
-        .card-desc {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-        }
-
-        .card-footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 0.25rem;
-            font-size: 0.85rem;
-        }
-
-        .card-contact {
-            font-weight: 600;
-            color: var(--primary);
-            text-decoration: none;
-        }
-
-        .no-results {
-            text-align: center;
-            color: var(--text-muted);
-            padding: 2rem;
-            font-size: 0.9rem;
-        }
-
-        /* Responsive styling for desktop */
-        @media (min-width: 768px) {
-            body {
-                background-color: #e2e8f0;
-                padding: 2rem 0;
+def load_channels_config() -> Dict[str, List[Dict[str, str]]]:
+    raw = os.getenv("CHANNELS_CONFIG", "")
+    if raw:
+        try:
+            data = json.loads(raw)
+            return {
+                "youtube": data.get("youtube", []),
+                "instagram": data.get("instagram", []),
             }
-            #app-container {
-                border-radius: var(--radius);
-                min-height: 85vh;
-            }
-        }
-    </style>
-</head>
-<body>
+        except json.JSONDecodeError as exc:
+            log_event("Oracle (Audit)", f"Invalid CHANNELS_CONFIG JSON: {exc}")
 
-    <!-- Authentication Overlay -->
-    <div id="auth-container">
-        <!-- Step 1: Mobile Number Input -->
-        <div id="step-phone" class="auth-card">
-            <h2>Welcome</h2>
-            <p>Enter your mobile number to access the local directory</p>
-            <div class="input-group">
-                <label for="phone-input">Mobile Number</label>
-                <input type="tel" id="phone-input" placeholder="e.g., 9876543210" maxlength="10">
+    # Fallback single-channel env vars
+    yt_list = []
+    if os.path.exists(os.getenv("YT_CLIENT_SECRETS", "client_secret.json")):
+        yt_list.append(
+            {
+                "name": "Default YouTube",
+                "client_secrets": os.getenv("YT_CLIENT_SECRETS", "client_secret.json"),
+                "token_file": os.getenv("YT_TOKEN_FILE", "yt_token.json"),
+            }
+        )
+
+    ig_list = []
+    if os.getenv("IG_USER_ID") and os.getenv("IG_ACCESS_TOKEN"):
+        ig_list.append(
+            {
+                "name": "Default Instagram",
+                "ig_user_id": os.getenv("IG_USER_ID", ""),
+                "access_token": os.getenv("IG_ACCESS_TOKEN", ""),
+            }
+        )
+
+    return {"youtube": yt_list, "instagram": ig_list}
+
+
+def generate_ai_metadata(topic_hint: str) -> Dict[str, str]:
+    api_key = os.getenv("GEMINI_API_KEY", "")
+    if not api_key:
+        log_event("Nova (AI Strategist)", "GEMINI_API_KEY not set; using fallback metadata.")
+        return {
+            "yt_title": f"{topic_hint} #shorts",
+            "yt_description": f"{topic_hint}\n\nSubscribe for daily updates! #shorts #ai",
+            "ig_caption": f"{topic_hint} 🚀✨\n\n#reels #daily #trending",
+        }
+
+    try:
+        client = genai.Client(api_key=api_key)
+        prompt = (
+            f"You are Nova, an expert social media strategist. Generate high-retention metadata "
+            f"for a short vertical video based on this topic/filename: '{topic_hint}'.\n"
+            f"Return ONLY valid JSON with exact keys: "
+            f"'yt_title' (under 70 chars, punchy, include #shorts), "
+            f"'yt_description' (2 short lines + 5 relevant hashtags), "
+            f"'ig_caption' (engaging hook + CTA + 8 relevant hashtags)."
+        )
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=prompt,
+        )
+        text = response.text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+        parsed = json.loads(text)
+        log_event("Nova (AI Strategist)", f"Generated AI title: '{parsed.get('yt_title', topic_hint)}'")
+        return {
+            "yt_title": parsed.get("yt_title", f"{topic_hint} #shorts")[:95],
+            "yt_description": parsed.get("yt_description", topic_hint),
+            "ig_caption": parsed.get("ig_caption", topic_hint),
+        }
+    except Exception as exc:
+        log_event("Nova (AI Strategist)", f"Gemini generation failed ({exc}); using fallback.")
+        return {
+            "yt_title": f"{topic_hint} #shorts",
+            "yt_description": f"{topic_hint}\n\n#shorts",
+            "ig_caption": f"{topic_hint}\n\n#reels",
+        }
+
+
+def get_youtube_client(client_secrets: str, token_file: str):
+    creds = None
+    if os.path.exists(token_file):
+        creds = Credentials.from_authorized_user_file(token_file, YT_SCOPES)
+
+    if not creds or not creds.valid:
+        if creds and creds.expired and creds.refresh_token:
+            creds.refresh(Request())
+        else:
+            flow = InstalledAppFlow.from_client_secrets_file(client_secrets, YT_SCOPES)
+            creds = flow.run_local_server(port=0)
+        with open(token_file, "w", encoding="utf-8") as f:
+            f.write(creds.to_json())
+
+    return build("youtube", "v3", credentials=creds)
+
+
+def upload_to_youtube(
+    channel_cfg: Dict[str, str],
+    file_path: str,
+    title: str,
+    description: str,
+    privacy: str = "public",
+) -> str:
+    youtube = get_youtube_client(channel_cfg["client_secrets"], channel_cfg["token_file"])
+    body = {
+        "snippet": {
+            "title": title,
+            "description": description,
+            "categoryId": "22",
+        },
+        "status": {
+            "privacyStatus": privacy,
+            "selfDeclaredMadeForKids": False,
+        },
+    }
+    media = MediaFileUpload(file_path, chunksize=1024 * 1024, resumable=True)
+    request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
+
+    response = None
+    while response is None:
+        _, response = request.next_chunk()
+
+    video_id = response.get("id", "")
+    if not video_id:
+        raise RuntimeError(f"Unexpected YouTube response: {response}")
+    return video_id
+
+
+def upload_to_instagram_reel(
+    account_cfg: Dict[str, str],
+    video_url: str,
+    caption: str,
+) -> str:
+    ig_user_id = account_cfg["ig_user_id"]
+    access_token = account_cfg["access_token"]
+
+    create_url = f"[https://graph.facebook.com/v21.0/](https://graph.facebook.com/v21.0/){ig_user_id}/media"
+    create_res = requests.post(
+        create_url,
+        data={
+            "media_type": "REELS",
+            "video_url": video_url,
+            "caption": caption,
+            "access_token": access_token,
+        },
+        timeout=30,
+    )
+    create_res.raise_for_status()
+    container_id = create_res.json().get("id")
+    if not container_id:
+        raise RuntimeError(f"IG container creation failed: {create_res.text}")
+
+    status_url = f"[https://graph.facebook.com/v21.0/](https://graph.facebook.com/v21.0/){container_id}"
+    for _ in range(36):
+        status_res = requests.get(
+            status_url,
+            params={"fields": "status_code", "access_token": access_token},
+            timeout=30,
+        )
+        status_res.raise_for_status()
+        code = status_res.json().get("status_code")
+        if code == "FINISHED":
+            break
+        if code == "ERROR":
+            raise RuntimeError(f"IG container processing error: {status_res.text}")
+        time.sleep(5)
+
+    publish_url = f"[https://graph.facebook.com/v21.0/](https://graph.facebook.com/v21.0/){ig_user_id}/media_publish"
+    pub_res = requests.post(
+        publish_url,
+        data={"creation_id": container_id, "access_token": access_token},
+        timeout=30,
+    )
+    pub_res.raise_for_status()
+    return pub_res.json().get("id", container_id)
+
+
+def pick_next_queued_video() -> Optional[Path]:
+    videos = sorted(QUEUE_DIR.glob("*.mp4"), key=lambda p: p.stat().st_mtime)
+    return videos[0] if videos else None
+
+
+class PublishPayload(BaseModel):
+    video_path: str = ""
+    video_url: str = ""
+    topic_hint: str = ""
+    use_ai_copy: bool = True
+    manual_title: str = ""
+    manual_caption: str = ""
+    privacy: str = "public"
+    archive_after: bool = True
+
+
+def run_daily_publish_job(payload: Optional[PublishPayload] = None) -> Dict[str, Any]:
+    data = payload or PublishPayload(
+        video_path=os.getenv("DAILY_VIDEO_PATH", ""),
+        video_url=os.getenv("DAILY_VIDEO_URL", ""),
+        topic_hint=os.getenv("DAILY_TOPIC_HINT", ""),
+        use_ai_copy=True,
+        privacy=os.getenv("YT_PRIVACY", "public"),
+        archive_after=True,
+    )
+
+    queued_file: Optional[Path] = None
+    video_path = data.video_path
+    video_url = data.video_url
+
+    if not video_path:
+        queued_file = pick_next_queued_video()
+        if queued_file:
+            video_path = str(queued_file)
+            log_event("Reel (Queue)", f"Selected queued video: {queued_file.name}")
+            base_url = os.getenv("PUBLIC_BASE_URL", "").rstrip("/")
+            if base_url and not video_url:
+                video_url = f"{base_url}/{queued_file.name}"
+
+    topic = (
+        data.topic_hint
+        or (Path(video_path).stem.replace("_", " ").replace("-", " ") if video_path else "")
+        or f"Daily Drop {datetime.now().strftime('%Y-%m-%d')}"
+    )
+
+    if data.use_ai_copy:
+        meta = generate_ai_metadata(topic)
+    else:
+        meta = {
+            "yt_title": data.manual_title or topic,
+            "yt_description": data.manual_caption or topic,
+            "ig_caption": data.manual_caption or topic,
+        }
+
+    channels = load_channels_config()
+    results: Dict[str, Any] = {"metadata": meta, "youtube": [], "instagram": []}
+
+    # 1. Publish to all configured YouTube channels
+    if video_path and os.path.exists(video_path):
+        if not channels["youtube"]:
+            log_event("Spark (Publisher)", "No YouTube channels configured.")
+        for ch in channels["youtube"]:
+            ch_name = ch.get("name", "YouTube Channel")
+            try:
+                vid_id = upload_to_youtube(
+                    ch, video_path, meta["yt_title"], meta["yt_description"], data.privacy
+                )
+                results["youtube"].append({"channel": ch_name, "status": "uploaded", "video_id": vid_id})
+                log_event("Spark (Publisher)", f"[{ch_name}] YouTube uploaded (ID: {vid_id})")
+            except Exception as exc:
+                results["youtube"].append({"channel": ch_name, "status": "error", "error": str(exc)})
+                log_event("Spark (Publisher)", f"[{ch_name}] YouTube failed: {exc}")
+    else:
+        log_event("Reel (Queue)", "No local video file found for YouTube upload.")
+
+    # 2. Publish to all configured Instagram accounts
+    if video_url:
+        if not channels["instagram"]:
+            log_event("Spark (Publisher)", "No Instagram accounts configured.")
+        for acc in channels["instagram"]:
+            acc_name = acc.get("name", "Instagram Account")
+            try:
+                media_id = upload_to_instagram_reel(acc, video_url, meta["ig_caption"])
+                results["instagram"].append({"account": acc_name, "status": "published", "media_id": media_id})
+                log_event("Spark (Publisher)", f"[{acc_name}] Instagram Reel published (ID: {media_id})")
+            except Exception as exc:
+                results["instagram"].append({"account": acc_name, "status": "error", "error": str(exc)})
+                log_event("Spark (Publisher)", f"[{acc_name}] Instagram failed: {exc}")
+    else:
+        log_event("Reel (Queue)", "No public video_url available for Instagram Reels.")
+
+    # Move processed queue file to published/ so tomorrow picks the next video
+    if queued_file and queued_file.exists() and data.archive_after:
+        dest = PUBLISHED_DIR / f"{datetime.now().strftime('%Y%m%d_%H%M%S')}_{queued_file.name}"
+        shutil.move(str(queued_file), str(dest))
+        log_event("Reel (Queue)", f"Archived {queued_file.name} -> published/")
+
+    return results
+
+
+scheduler = BackgroundScheduler()
+scheduler.add_job(run_daily_publish_job, "cron", hour=18, minute=0)
+scheduler.start()
+
+
+@app.on_event("shutdown")
+def shutdown_event():
+    scheduler.shutdown(wait=False)
+
+
+@app.post("/api/publish-now")
+def api_publish_now(payload: PublishPayload):
+    return run_daily_publish_job(payload)
+
+
+@app.get("/api/state")
+def api_state():
+    channels = load_channels_config()
+    queued = [p.name for p in sorted(QUEUE_DIR.glob("*.mp4"), key=lambda p: p.stat().st_mtime)]
+    return {
+        "agents": AGENTS,
+        "logs": ACTIVITY_LOG,
+        "queued_videos": queued,
+        "youtube_channels": [c.get("name", "YT") for c in channels["youtube"]],
+        "instagram_accounts": [a.get("name", "IG") for a in channels["instagram"]],
+    }
+
+
+@app.get("/", response_class=HTMLResponse)
+def dashboard():
+    channels = load_channels_config()
+    yt_names = ", ".join(c.get("name", "YT") for c in channels["youtube"]) or "None configured"
+    ig_names = ", ".join(a.get("name", "IG") for a in channels["instagram"]) or "None configured"
+    queued = [p.name for p in sorted(QUEUE_DIR.glob("*.mp4"), key=lambda p: p.stat().st_mtime)]
+
+    agent_cards = "".join(
+        f"""
+        <div style="border:1px solid #2b3142;background:#151924;padding:14px;border-radius:10px;min-width:180px;flex:1;">
+          <div style="font-weight:700;color:#fff;">{a['name']}</div>
+          <div style="font-size:12px;color:#9aa4bf;">{a['role']}</div>
+          <div style="margin-top:8px;font-size:12px;color:#4ade80;">● {a['status']}</div>
+        </div>
+        """
+        for a in AGENTS
+    )
+    log_rows = "".join(
+        f"<div style='padding:8px 0;border-bottom:1px solid #222838;font-size:13px;'>"
+        f"<span style='color:#60a5fa;'>[{item['time']}]</span> "
+        f"<strong>{item['agent']}</strong>: {item['message']}</div>"
+        for item in ACTIVITY_LOG
+    )
+    return f"""
+    <!doctype html>
+    <html>
+      <head>
+        <title>AI Mission Control — Multi-Channel</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+      </head>
+      <body style="font-family:system-ui,sans-serif;background:#0c0f17;color:#e5e7eb;margin:0;padding:24px;">
+        <h1 style="margin:0 0 6px;">MISSION CONTROL — Multi-Channel AI Publisher</h1>
+        <p style="color:#9aa4bf;margin:0 0 18px;">
+          Auto-runs daily at 18:00 &bull; <strong>YouTube:</strong> {yt_names} &bull; <strong>Instagram:</strong> {ig_names}
+        </p>
+
+        <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px;">{agent_cards}</div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:20px;">
+          <div style="border:1px solid #2b3142;background:#151924;padding:16px;border-radius:10px;">
+            <h3 style="margin-top:0;">Trigger Multi-Channel Run</h3>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <input id="vpath" placeholder="Local MP4 path (blank = auto-pick from video_queue/)" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#fff;" />
+              <input id="vurl" placeholder="Public MP4 URL for Instagram Reels" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#fff;" />
+              <input id="topic" placeholder="Topic hint for Gemini AI (optional)" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#fff;" />
+              <label style="font-size:13px;color:#cbd5e1;">
+                <input id="use_ai" type="checkbox" checked /> Let Nova (Gemini AI) generate title, description & hashtags
+              </label>
+              <button onclick="triggerRun()" style="padding:10px 16px;background:#2563eb;color:#fff;border:none;border-radius:6px;font-weight:600;cursor:pointer;">
+                Publish to All Channels Now
+              </button>
             </div>
-            <button class="btn" id="send-otp-btn">Send OTP</button>
+          </div>
+
+          <div style="border:1px solid #2b3142;background:#151924;padding:16px;border-radius:10px;">
+            <h3 style="margin-top:0;">Video Queue (<code>./video_queue</code>)</h3>
+            <p style="font-size:13px;color:#9aa4bf;margin-top:0;">Drop .mp4 files here; 1 video is posted & archived daily.</p>
+            <div id="queueList" style="font-size:13px;color:#e2e8f0;">
+              {"".join(f"<div>• {q}</div>" for q in queued) or "<span style='color:#64748b;'>No .mp4 files in queue.</span>"}
+            </div>
+          </div>
         </div>
 
-        <!-- Step 2: OTP Verification -->
-        <div id="step-otp" class="auth-card hidden">
-            <h2>Verify OTP</h2>
-            <p>Enter the 4-digit code sent to your mobile number <br><strong id="display-phone"></strong></p>
-            <div class="input-group">
-                <label for="otp-input">Verification Code (Hint: <span id="hint-otp" style="color:var(--primary)"></span>)</label>
-                <input type="text" id="otp-input" placeholder="Enter 4-digit OTP" maxlength="4">
-            </div>
-            <button class="btn" id="verify-otp-btn">Verify & Login</button>
+        <div style="border:1px solid #2b3142;background:#151924;padding:16px;border-radius:10px;">
+          <h3 style="margin-top:0;">Live Agent Activity Log</h3>
+          <div id="logs">{log_rows}</div>
         </div>
-    </div>
 
-    <!-- Main Application Container -->
-    <div id="app-container" class="hidden">
-        <header>
-            <h1>Neighborhood Directory</h1>
-            <p>Essential local services & resources at your fingertips</p>
-        </header>
+        <script>
+          async function refreshState() {{
+            const res = await fetch('/api/state');
+            const data = await res.json();
+            document.getElementById('logs').innerHTML = data.logs.map(l =>
+              `<div style='padding:8px 0;border-bottom:1px solid #222838;font-size:13px;'><span style='color:#60a5fa;'>[${{l.time}}]</span> <strong>${{l.agent}}</strong>: ${{l.message}}</div>`
+            ).join('');
+            document.getElementById('queueList').innerHTML = data.queued_videos.length
+              ? data.queued_videos.map(q => `<div>• ${{q}}</div>`).join('')
+              : "<span style='color:#64748b;'>No .mp4 files in queue.</span>";
+          }}
 
-        <div class="content">
-            <!-- Search Input -->
-            <input type="text" id="search-input" class="search-bar" placeholder="Search services, mechanics, medical stores...">
-
-            <!-- Category Filter Buttons -->
-            <div class="categories">
-                <button class="category-btn active" data-category="All">All</button>
-                <button class="category-btn" data-category="Emergency">Emergency</button>
-                <button class="category-btn" data-category="Education">Education</button>
-                <button class="category-btn" data-category="Utilities">Utilities</button>
-            </div>
-
-            <!-- Directory Cards Container -->
-            <div id="directory-list" class="directory-list">
-                <!-- Dynamically populated via JS -->
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // Mock Database of Local Services
-        const servicesData = [
-            { id: 1, name: "City General Hospital", category: "Emergency", desc: "24/7 Emergency care, trauma center, and pharmacy.", contact: "102 / 040-2345678" },
-            { id: 2, name: "Community Police Station", category: "Emergency", desc: "Local neighborhood law enforcement and assistance.", contact: "100 / 040-2345111" },
-            { id: 3, name: "Public Library & Study Hall", category: "Education", desc: "Quiet reading rooms, reference books, and free high-speed Wi-Fi.", contact: "040-9876543" },
-            { id: 4, name: "Shree Medical & General Store", category: "Utilities", desc: "All prescription medicines, first-aid, and healthcare items.", contact: "9848012345" },
-            { id: 5, name: "Apex Coaching & Tuition Center", category: "Education", desc: "Math, Science, and Coding classes for school students.", contact: "9123456789" },
-            { id: 6, name: "Ramesh Two-Wheeler Mechanic", category: "Utilities", desc: "Quick puncture repairs, servicing, and emergency towing.", contact: "9988776655" },
-            { id: 7, name: "Fire & Rescue Department", category: "Emergency", desc: "Emergency fire response and disaster management.", contact: "101" },
-            { id: 8, name: "Municipal Water Supply Office", category: "Utilities", desc: "Report pipeline leaks, tanker bookings, and drainage complaints.", contact: "040-5555666" }
-        ];
-
-        // State variables for authentication & filters
-        let generatedOtp = "";
-        let currentCategory = "All";
-
-        // DOM Elements
-        const authContainer = document.getElementById('auth-container');
-        const appContainer = document.getElementById('app-container');
-        const stepPhone = document.getElementById('step-phone');
-        const stepOtp = document.getElementById('step-otp');
-        const phoneInput = document.getElementById('phone-input');
-        const otpInput = document.getElementById('otp-input');
-        const sendOtpBtn = document.getElementById('send-otp-btn');
-        const verifyOtpBtn = document.getElementById('verify-otp-btn');
-        const displayPhone = document.getElementById('display-phone');
-        const hintOtp = document.getElementById('hint-otp');
-        
-        const searchInput = document.getElementById('search-input');
-        const directoryList = document.getElementById('directory-list');
-        const categoryButtons = document.querySelectorAll('.category-btn');
-
-        // Step 1: Send OTP Action
-        sendOtpBtn.addEventListener('click', () => {
-            const phone = phoneInput.value.trim();
-            if (phone.length < 10) {
-                alert("Please enter a valid 10-digit mobile number.");
-                return;
-            }
-
-            // Generate a random 4-digit OTP
-            generatedOtp = Math.floor(1000 + Math.random() * 9000).toString();
-            displayPhone.textContent = "+91 " + phone;
-            hintOtp.textContent = generatedOtp; // Displayed as a hint for seamless testing
-
-            stepPhone.classList.add('hidden');
-            stepOtp.classList.remove('hidden');
-        });
-
-        // Step 2: Verify OTP Action
-        verifyOtpBtn.addEventListener('click', () => {
-            const enteredOtp = otpInput.value.trim();
-            if (enteredOtp === generatedOtp) {
-                authContainer.classList.add('hidden');
-                appContainer.classList.remove('hidden');
-                renderDirectory(servicesData);
-            } else {
-                alert("Incorrect OTP. Please check the hint code and try again.");
-            }
-        });
-
-        // Render Directory List
-        function renderDirectory(items) {
-            directoryList.innerHTML = "";
-            
-            if (items.length === 0) {
-                directoryList.innerHTML = `<div class="no-results">No local services found matching your search.</div>`;
-                return;
-            }
-
-            items.forEach(item => {
-                const badgeClass = `badge-${item.category.toLowerCase()}`;
-                const card = document.createElement('div');
-                card.className = 'directory-card';
-                card.innerHTML = `
-                    <div class="card-header">
-                        <span class="card-title">${item.name}</span>
-                        <span class="card-badge ${badgeClass}">${item.category}</span>
-                    </div>
-                    <div class="card-desc">${item.desc}</div>
-                    <div class="card-footer">
-                        <span>Contact: <a href="tel:${item.contact}" class="card-contact">${item.contact}</a></span>
-                    </div>
-                `;
-                directoryList.appendChild(card);
-            });
-        }
-
-        // Search Filtering Logic
-        searchInput.addEventListener('input', (e) => {
-            filterAndRender();
-        });
-
-        // Category Filtering Logic
-        categoryButtons.forEach(button => {
-            button.addEventListener('click', () => {
-                categoryButtons.forEach(btn => btn.classList.remove('active'));
-                button.classList.add('active');
-                currentCategory = button.getAttribute('data-category');
-                filterAndRender();
-            });
-        });
-
-        // Combine Search & Category Filters
-        function filterAndRender() {
-            const query = searchInput.value.toLowerCase().trim();
-            
-            const filtered = servicesData.filter(item => {
-                const matchesCategory = (currentCategory === "All" || item.category === currentCategory);
-                const matchesSearch = item.name.toLowerCase().includes(query) || 
-                                      item.desc.toLowerCase().includes(query) || 
-                                      item.category.toLowerCase().includes(query);
-                return matchesCategory && matchesSearch;
-            });
-
-            renderDirectory(filtered);
-        }
-    </script>
-</body>
-</html>
+          async function triggerRun() {{
+            await fetch('/api/publish-now', {{
+              method: 'POST',
+              headers: {{'Content-Type': 'application/json'}},
+              body: JSON.stringify({{
+                video_path: document.getElementById('vpath').value,
+                video_url: document.getElementById('vurl').value,
+                topic_hint: document.getElementById('topic').value,
+                use_ai_copy: document.getElementById('use_ai').checked
+              }})
+            }});
+            await refreshState();
+          }}
+          setInterval(refreshState, 5000);
+        </script>
+      </body>
+    </html>
+    """
