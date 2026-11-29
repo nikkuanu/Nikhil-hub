@@ -366,9 +366,8 @@
   </section>
 
   <script>
-    // Primary image source from GitHub repo (Nikhil-hub / main / ganesh_black_shirt.png)
-    const GITHUB_PORTRAIT_URL =
-      "https://raw.githubusercontent.com/Nikhil-hub/Nikhil-hub/main/ganesh_black_shirt.png";
+    // Relative path to ganesh_black_shirt.png in the same repo/folder as index.html
+    const PORTRAIT_IMAGE_URL = "./ganesh_black_shirt.png";
 
     // 1. Populate Skills
     const skills = [
@@ -467,22 +466,20 @@
     let currentImg = null;
     buildParticlesFromImage(null);
 
-    function loadGitHubPortrait(url) {
+    function loadPortrait(url) {
       const img = new Image();
-      img.crossOrigin = "anonymous";
       img.onload = () => {
         currentImg = img;
         buildParticlesFromImage(img);
         portraitStatus.textContent = "PARTICLE PORTRAIT • ganesh_black_shirt.png";
       };
       img.onerror = () => {
-        // Fallback if repo name differs from username or CORS blocks direct fetch
-        portraitStatus.textContent = "USE '+ LOAD PHOTO' FOR ganesh_black_shirt.png";
+        portraitStatus.textContent = "MISSING ganesh_black_shirt.png • USE '+ LOAD PHOTO'";
       };
       img.src = url;
     }
 
-    loadGitHubPortrait(GITHUB_PORTRAIT_URL);
+    loadPortrait(PORTRAIT_IMAGE_URL);
 
     document.getElementById("photoUpload").addEventListener("change", (e) => {
       const file = e.target.files?.[0];
