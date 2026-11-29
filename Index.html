@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Mission Control — Multi-Channel Auto-Publisher</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #131823;
+      --panel-alt: #0f131c;
+      --border: #242c3d;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --green: #4ade80;
+      --amber: #fbbf24;
+      --red: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 1.35rem; letter-spacing: 0.4px; }
+    .sub { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
+    .pill {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: var(--green);
+    }
+    .agents {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .agent-name { font-weight: 700; color: #fff; font-size: 0.95rem; }
+    .agent-role { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .agent-status { margin-top: 10px; font-size: 0.78rem; color: var(--green); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    h3 { margin: 0 0 12px; font-size: 1rem; }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin: 8px 0 4px; }
+    input, textarea, select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: #fff;
+      font-size: 0.85rem;
+    }
+    textarea { min-height: 76px; resize: vertical; font-family: monospace; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    button {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    button.secondary { background: #1e293b; border: 1px solid var(--border); }
+    button.danger { background: #7f1d1d; }
+    .queue-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+    }
+    .log-box {
+      max-height: 280px;
+      overflow-y: auto;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .log-line {
+      padding: 6px 0;
+      border-bottom: 1px solid #1c2230;
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+    .log-time { color: #60a5fa; font-family: monospace; }
+    .hint { font-size: 0.76rem; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>MISSION CONTROL — AI Multi-Channel Auto-Publisher</h1>
+      <p class="sub">Client-side dashboard for Gemini AI copywriting + YouTube & Instagram Reels daily publishing</p>
+    </div>
+    <div class="pill" id="clockPill">● Daily Scheduler Armed (18:00)</div>
+  </header>
+
+  <section class="agents" id="agentsGrid"></section>
+
+  <section class="grid">
+    <!-- API & Channel Credentials -->
+    <div class="card">
+      <h3>1. API Keys & Multi-Channel Config</h3>
+      <label>Gemini API Key (for Nova AI copywriter)</label>
+      <input id="geminiKey" type="password" placeholder="AIzaSy..." />
+
+      <label>Daily Auto-Publish Time (24h local time)</label>
+      <input id="dailyTime" type="time" value="18:00" />
+
+      <label>YouTube Channels JSON (Access Tokens)</label>
+      <textarea id="ytChannels" placeholder='[{"name":"Main YT","accessToken":"ya29..."},{"name":"Shorts YT","accessToken":"ya29..."}]'></textarea>
+
+      <label>Instagram Business Accounts JSON</label>
+      <textarea id="igAccounts" placeholder='[{"name":"Main IG","igUserId":"178414...","accessToken":"EAAB..."}]'></textarea>
+
+      <div class="row">
+        <button onclick="saveConfig()">Save Settings</button>
+        <button class="secondary" onclick="loadSampleConfig()">Load Example Format</button>
+      </div>
+      <p class="hint">Settings are saved in your browser's <code>localStorage</code>. Keep this tab open for the daily timer to auto-run.</p>
+    </div>
+
+    <!-- Video Queue -->
+    <div class="card">
+      <h3>2. Daily Video Queue (1 Video / Day)</h3>
+      <label>Topic / Hook Hint (for Gemini AI)</label>
+      <input id="qTopic" placeholder="e.g., 3 AI tools that save 5 hours a week" />
+
+      <label>Public Video MP4 URL (Required for Instagram Reels)</label>
+      <input id="qUrl" placeholder="https://example.com/videos/day1.mp4" />
+
+      <label>Optional Local MP4 File (for YouTube direct upload)</label>
+      <input id="qFile" type="file" accept="video/mp4" />
+
+      <div class="row">
+        <button onclick="addToQueue()">+ Add Video to Daily Queue</button>
+        <button class="secondary" onclick="runPublishCycle()">Publish Next Video Now</button>
+      </div>
+
+      <div style="margin-top:14px;" id="queueContainer"></div>
+    </div>
+  </section>
+
+  <!-- Live Activity Log -->
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;">3. Live Agent Activity Log</h3>
+      <button class="secondary" onclick="clearLogs()">Clear Log</button>
+    </div>
+    <div class="log-box" id="logBox"></div>
+  </section>
+
+  <script>
+    const AGENTS = [
+      { id: "rudra", name: "Rudra", role: "CEO Orchestrator", status: "Active" },
+      { id: "nova", name: "Nova", role: "Gemini Copy & Hook AI", status: "Standby" },
+      { id: "reel", name: "Reel", role: "Daily Queue Manager", status: "Monitoring" },
+      { id: "spark", name: "Spark", role: "Multi-Channel Publisher", status: "Armed" },
+      { id: "oracle", name: "Oracle", role: "Audit & Telemetry", status: "Online" }
+    ];
+
+    let videoQueue = JSON.parse(localStorage.getItem("mc_queue") || "[]");
+    let localFileMap = {}; // Holds File objects in current session
+    let logs = JSON.parse(localStorage.getItem("mc_logs") || "[]");
+    let lastAutoRunDate = localStorage.getItem("mc_last_run_date") || "";
+
+    function logEvent(agent, message) {
+      const time = new Date().toLocaleTimeString();
+      logs.unshift({ time, agent, message });
+      logs = logs.slice(0, 120);
+      localStorage.setItem("mc_logs", JSON.stringify(logs));
+      renderLogs();
+    }
+
+    function setAgentStatus(id, status) {
+      const a = AGENTS.find(x => x.id === id);
+      if (a) a.status = status;
+      renderAgents();
+    }
+
+    function renderAgents() {
+      document.getElementById("agentsGrid").innerHTML = AGENTS.map(a => `
+        <div class="card">
+          <div class="agent-name">${a.name}</div>
+          <div class="agent-role">${a.role}</div>
+          <div class="agent-status">● ${a.status}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderLogs() {
+      document.getElementById("logBox").innerHTML = logs.length
+        ? logs.map(l => `<div class="log-line"><span class="log-time">[${l.time}]</span> <strong>${l.agent}:</strong> ${l.message}</div>`).join("")
+        : `<div class="hint">No activity yet.</div>`;
+    }
+
+    function renderQueue() {
+      const el = document.getElementById("queueContainer");
+      if (!videoQueue.length) {
+        el.innerHTML = `<div class="hint">Queue is empty. Add videos above for daily auto-posting.</div>`;
+        return;
+      }
+      el.innerHTML = videoQueue.map((item, idx) => `
+        <div class="queue-item">
+          <div>
+            <strong>#${idx + 1} ${item.topic}</strong>
+            <div class="hint" style="margin:2px 0 0;">
+              ${item.hasLocalFile ? "Local MP4 attached" : "No local file"} • ${item.videoUrl ? "Public URL ready" : "No public URL"}
+            </div>
+          </div>
+          <button class="danger" onclick="removeQueueItem(${idx})">Remove</button>
+        </div>
+      `).join("");
+    }
+
+    function saveConfig() {
+      localStorage.setItem("mc_gemini_key", document.getElementById("geminiKey").value.trim());
+      localStorage.setItem("mc_daily_time", document.getElementById("dailyTime").value || "18:00");
+      localStorage.setItem("mc_yt_channels", document.getElementById("ytChannels").value.trim());
+      localStorage.setItem("mc_ig_accounts", document.getElementById("igAccounts").value.trim());
+      logEvent("Rudra (CEO)", "Saved API keys, channel list, and daily schedule.");
+    }
+
+    function loadConfig() {
+      document.getElementById("geminiKey").value = localStorage.getItem("mc_gemini_key") || "";
+      document.getElementById("dailyTime").value = localStorage.getItem("mc_daily_time") || "18:00";
+      document.getElementById("ytChannels").value = localStorage.getItem("mc_yt_channels") || "";
+      document.getElementById("igAccounts").value = localStorage.getItem("mc_ig_accounts") || "";
+    }
+
+    function loadSampleConfig() {
+      document.getElementById("ytChannels").value = JSON.stringify([
+        { name: "Main YouTube", accessToken: "YOUR_YT_OAUTH_ACCESS_TOKEN" }
+      ], null, 2);
+      document.getElementById("igAccounts").value = JSON.stringify([
+        { name: "Main Instagram", igUserId: "YOUR_IG_USER_ID", accessToken: "YOUR_META_GRAPH_TOKEN" }
+      ], null, 2);
+      logEvent("Oracle (Audit)", "Loaded sample JSON structure into channel fields.");
+    }
+
+    function addToQueue() {
+      const topic = document.getElementById("qTopic").value.trim() || `Daily Drop ${new Date().toLocaleDateString()}`;
+      const videoUrl = document.getElementById("qUrl").value.trim();
+      const fileInput = document.getElementById("qFile");
+      const file = fileInput.files[0] || null;
+      const id = "vid_" + Date.now();
+
+      if (file) localFileMap[id] = file;
+
+      videoQueue.push({ id, topic, videoUrl, hasLocalFile: Boolean(file) });
+      localStorage.setItem("mc_queue", JSON.stringify(videoQueue));
+      document.getElementById("qTopic").value = "";
+      document.getElementById("qUrl").value = "";
+      fileInput.value = "";
+      renderQueue();
+      logEvent("Reel (Queue)", `Added "${topic}" to daily queue.`);
+    }
+
+    function removeQueueItem(idx) {
+      const removed = videoQueue.splice(idx, 1)[0];
+      localStorage.setItem("mc_queue", JSON.stringify(videoQueue));
+      renderQueue();
+      if (removed) logEvent("Reel (Queue)", `Removed "${removed.topic}" from queue.`);
+    }
+
+    function clearLogs() {
+      logs = [];
+      localStorage.setItem("mc_logs", "[]");
+      renderLogs();
+    }
+
+    async function generateCopyWithGemini(topic) {
+      const apiKey = localStorage.getItem("mc_gemini_key") || "";
+      if (!apiKey) {
+        logEvent("Nova (AI)", "No Gemini key found; using default title & hashtags.");
+        return {
+          ytTitle: `${topic} #shorts`,
+          ytDescription: `${topic}\n\nSubscribe for daily videos! #shorts #ai`,
+          igCaption: `${topic}\n\n#reels #daily #trending`
+        };
+      }
+
+      setAgentStatus("nova", "Generating Copy...");
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{
+                parts: [{
+                  text: `Generate JSON metadata for a short vertical video about: "${topic}". Return ONLY raw JSON with keys: "ytTitle" (under 70 chars with #shorts), "ytDescription" (2 lines + 5 hashtags), "igCaption" (hook + CTA + 8 hashtags).`
+                }]
+              }]
+            })
+          }
+        );
+        const data = await res.json();
+        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+        const clean = raw.replace(/```json|```/g, "").trim();
+        const parsed = JSON.parse(clean);
+        logEvent("Nova (AI)", `Generated hook: "${parsed.ytTitle}"`);
+        return parsed;
+      } catch (err) {
+        logEvent("Nova (AI)", `Gemini error (${err.message}); falling back to default copy.`);
+        return {
+          ytTitle: `${topic} #shorts`,
+          ytDescription: `${topic} #shorts`,
+          igCaption: `${topic} #reels`
+        };
+      } finally {
+        setAgentStatus("nova", "Standby");
+      }
+    }
+
+    async function publishYouTubeChannel(channel, file, meta) {
+      const metadata = {
+        snippet: { title: meta.ytTitle, description: meta.ytDescription, categoryId: "22" },
+        status: { privacyStatus: "public", selfDeclaredMadeForKids: false }
+      };
+
+      const initRes = await fetch(
+        "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${channel.accessToken}`,
+            "Content-Type": "application/json",
+            "X-Upload-Content-Type": file.type || "video/mp4",
+            "X-Upload-Content-Length": file.size
+          },
+          body: JSON.stringify(metadata)
+        }
+      );
+      if (!initRes.ok) throw new Error(`Init failed (${initRes.status})`);
+      const uploadUrl = initRes.headers.get("Location");
+
+      const uploadRes = await fetch(uploadUrl, {
+        method: "PUT",
+        headers: { "Content-Type": file.type || "video/mp4" },
+        body: file
+      });
+      if (!uploadRes.ok) throw new Error(`Upload failed (${uploadRes.status})`);
+      const result = await uploadRes.json();
+      return result.id;
+    }
+
+    async function publishInstagramReel(account, videoUrl, caption) {
+      const createRes = await fetch(
+        `https://graph.facebook.com/v21.0/${account.igUserId}/media`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            media_type: "REELS",
+            video_url: videoUrl,
+            caption: caption,
+            access_token: account.accessToken
+          })
+        }
+      );
+      const createData = await createRes.json();
+      if (!createData.id) throw new Error(JSON.stringify(createData));
+
+      // Poll container readiness
+      for (let i = 0; i < 24; i++) {
+        await new Promise(r => setTimeout(r, 5000));
+        const stRes = await fetch(
+          `https://graph.facebook.com/v21.0/${createData.id}?fields=status_code&access_token=${encodeURIComponent(account.accessToken)}`
+        );
+        const stData = await stRes.json();
+        if (stData.status_code === "FINISHED") break;
+        if (stData.status_code === "ERROR") throw new Error("IG video processing error");
+      }
+
+      const pubRes = await fetch(
+        `https://graph.facebook.com/v21.0/${account.igUserId}/media_publish`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            creation_id: createData.id,
+            access_token: account.accessToken
+          })
+        }
+      );
+      const pubData = await pubRes.json();
+      if (!pubData.id) throw new Error(JSON.stringify(pubData));
+      return pubData.id;
+    }
+
+    async function runPublishCycle() {
+      if (!videoQueue.length) {
+        logEvent("Reel (Queue)", "Publish triggered, but queue is empty.");
+        return;
+      }
+
+      const item = videoQueue[0];
+      const file = localFileMap[item.id] || null;
+      setAgentStatus("rudra", "Orchestrating...");
+      logEvent("Rudra (CEO)", `Starting multi-channel publish for "${item.topic}".`);
+
+      const meta = await generateCopyWithGemini(item.topic);
+
+      let ytChannels = [];
+      let igAccounts = [];
+      try { ytChannels = JSON.parse(localStorage.getItem("mc_yt_channels") || "[]"); } catch {}
+      try { igAccounts = JSON.parse(localStorage.getItem("mc_ig_accounts") || "[]"); } catch {}
+
+      setAgentStatus("spark", "Publishing...");
+
+      // YouTube uploads
+      if (file && ytChannels.length) {
+        for (const ch of ytChannels) {
+          try {
+            const vidId = await publishYouTubeChannel(ch, file, meta);
+            logEvent("Spark (Publisher)", `[${ch.name}] YouTube uploaded (ID: ${vidId})`);
+          } catch (err) {
+            logEvent("Spark (Publisher)", `[${ch.name}] YouTube error: ${err.message}`);
+          }
+        }
+      } else {
+        logEvent("Spark (Publisher)", "YouTube skipped (attach local MP4 file + configure YT channel token).");
+      }
+
+      // Instagram Reels uploads
+      if (item.videoUrl && igAccounts.length) {
+        for (const acc of igAccounts) {
+          try {
+            const mediaId = await publishInstagramReel(acc, item.videoUrl, meta.igCaption);
+            logEvent("Spark (Publisher)", `[${acc.name}] Instagram Reel published (ID: ${mediaId})`);
+          } catch (err) {
+            logEvent("Spark (Publisher)", `[${acc.name}] Instagram error: ${err.message}`);
+          }
+        }
+      } else {
+        logEvent("Spark (Publisher)", "Instagram skipped (provide public MP4 URL + configure IG account).");
+      }
+
+      videoQueue.shift();
+      localStorage.setItem("mc_queue", JSON.stringify(videoQueue));
+      renderQueue();
+      setAgentStatus("spark", "Armed");
+      setAgentStatus("rudra", "Active");
+    }
+
+    // Check every 20 seconds if daily scheduled time has arrived
+    setInterval(() => {
+      const now = new Date();
+      const target = localStorage.getItem("mc_daily_time") || "18:00";
+      const hhmm = now.toTimeString().slice(0, 5);
+      const todayKey = now.toISOString().slice(0, 10);
+
+      document.getElementById("clockPill").textContent = `● Daily Scheduler Armed (${target}) | Now: ${hhmm}`;
+
+      if (hhmm === target && lastAutoRunDate !== todayKey) {
+        lastAutoRunDate = todayKey;
+        localStorage.setItem("mc_last_run_date", todayKey);
+        logEvent("Rudra (CEO)", `Daily trigger matched (${target}). Executing auto-publish...`);
+        runPublishCycle();
+      }
+    }, 20000);
+
+    // Boot
+    loadConfig();
+    renderAgents();
+    renderQueue();
+    renderLogs();
+    if (!logs.length) {
+      logEvent("Rudra (CEO)", "Mission Control online. Ready for daily YouTube & Instagram automation.");
+    }
+  </script>
+</body>
+</html>
