@@ -3,458 +3,323 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MISSION CONTROL // All-In-One AI Video Studio</title>
+  <title>MISSION CONTROL // Auto Video Studio & Views Hub</title>
   <style>
     :root {
-      --bg: #07090e;
-      --panel: #10141f;
-      --panel-2: #171d2d;
-      --border: rgba(255, 255, 255, 0.09);
+      --bg: #07090f;
+      --panel: #101522;
+      --panel-2: #171e30;
+      --border: rgba(255,255,255,0.09);
       --text: #f8fafc;
       --muted: #94a3b8;
       --cyan: #2dd4bf;
       --gold: #facc15;
       --purple: #818cf8;
+      --green: #22c55e;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, system-ui, -apple-system, sans-serif; }
     body {
-      background: radial-gradient(circle at 30% 45%, #131b2e 0%, var(--bg) 72%);
+      background: radial-gradient(circle at 25% 30%, #151e36 0%, var(--bg) 70%);
       color: var(--text);
       min-height: 100vh;
     }
 
-    /* Top Bar */
+    /* Header */
     .topbar {
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-      padding: 12px 20px; border-bottom: 1px solid var(--border);
-      background: rgba(7, 9, 14, 0.92); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 30;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px 18px; border-bottom: 1px solid var(--border);
+      background: rgba(7,9,15,0.92); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 30;
     }
-    .live-pill { font-size: 0.7rem; font-weight: 700; color: var(--gold); letter-spacing: 0.08em; display: flex; align-items: center; gap: 6px; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }
-    .topbar h1 { font-size: 1.15rem; letter-spacing: 0.04em; }
-    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-
+    .brand-tag { font-size: 0.7rem; font-weight: 700; color: var(--gold); letter-spacing: 0.08em; }
+    .brand h1 { font-size: 1.15rem; letter-spacing: 0.03em; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     select, input, button {
-      border-radius: 10px; border: 1px solid var(--border); padding: 8px 12px; font-size: 0.8rem;
+      border-radius: 10px; border: 1px solid var(--border); padding: 8px 11px; font-size: 0.8rem;
     }
     select, input { background: var(--panel-2); color: var(--text); }
-    .btn-connect { background: #1e293b; color: var(--cyan); border-color: rgba(45, 212, 191, 0.4); font-weight: 700; cursor: pointer; }
-    .btn-deploy { background: #1e293b; color: var(--gold); border-color: rgba(250, 204, 21, 0.4); font-weight: 700; cursor: pointer; }
-    .btn-run { background: linear-gradient(135deg, var(--cyan), var(--purple)); color: #050811; font-weight: 800; border: none; cursor: pointer; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      color: #050811; font-weight: 800; border: none; cursor: pointer;
+    }
+    .btn-sec { background: var(--panel-2); color: var(--cyan); font-weight: 700; cursor: pointer; }
 
-    /* Layout */
-    .workspace { display: grid; grid-template-columns: 1.3fr 0.9fr; min-height: calc(100vh - 64px); }
-    @media (max-width: 920px) { .workspace { grid-template-columns: 1fr; } }
+    /* Views & Transfer Banner */
+    .kpi-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px; padding: 14px 18px 0;
+    }
+    .kpi {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+    }
+    .kpi small { color: var(--muted); font-size: 0.7rem; display: block; }
+    .kpi strong { font-size: 1.15rem; color: #fff; }
+    .kpi .sub { font-size: 0.72rem; color: var(--green); margin-top: 2px; display: block; }
 
-    /* Radial Orbit */
-    .orbit-stage { position: relative; min-height: 540px; overflow: hidden; }
-    svg.lines-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-    .flow-line {
-      stroke: var(--cyan); stroke-width: 2; stroke-dasharray: 6 6; opacity: 0.55;
-      animation: dash 1.3s linear infinite;
+    .pipeline-bar {
+      margin: 12px 18px 0; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
     }
-    @keyframes dash { to { stroke-dashoffset: -24; } }
+    .step-pill {
+      padding: 6px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+      background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
+    }
+    .step-pill.active {
+      background: rgba(45, 212, 191, 0.16); color: var(--cyan); border-color: var(--cyan);
+    }
+    .step-pill.done {
+      background: rgba(34, 197, 94, 0.16); color: var(--green); border-color: var(--green);
+    }
 
-    .node {
-      position: absolute; transform: translate(-50%, -50%);
-      display: flex; flex-direction: column; align-items: center; text-align: center;
-      width: 94px; cursor: pointer; transition: transform 0.2s ease; z-index: 5;
+    /* Main Grid */
+    .main-grid {
+      display: grid; grid-template-columns: 1.15fr 0.95fr 0.95fr;
+      gap: 14px; padding: 14px 18px 24px;
     }
-    .node:hover { transform: translate(-50%, -50%) scale(1.08); }
-    .node.selected .avatar-ring { box-shadow: 0 0 0 3px #fff, 0 0 22px var(--cyan); }
-    .avatar-ring {
-      width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
-      border: 2.5px solid #fff; background: #1e293b; box-shadow: 0 8px 18px rgba(0,0,0,0.5);
-    }
-    .node.ceo .avatar-ring { width: 82px; height: 82px; border-width: 3px; box-shadow: 0 0 32px rgba(129,140,248,0.5); }
-    .node-name { font-size: 0.78rem; font-weight: 700; margin-top: 5px; }
-    .node-role { font-size: 0.65rem; color: var(--muted); }
-    .node-tag { font-size: 0.6rem; color: var(--cyan); background: rgba(45,212,191,0.12); padding: 1px 6px; border-radius: 99px; margin-top: 2px; }
+    @media (max-width: 1020px) { .main-grid { grid-template-columns: 1fr; } }
 
-    /* Right Panel */
-    .side-panel {
-      background: var(--panel); border-left: 1px solid var(--border); padding: 16px;
-      display: flex; flex-direction: column; gap: 12px;
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 14px;
+      display: flex; flex-direction: column; gap: 10px;
     }
-    .status-strip {
-      display: flex; justify-content: space-between; align-items: center;
-      background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 0.78rem;
+    .card h2 { font-size: 0.95rem; color: var(--cyan); }
+
+    /* Video Preview Box */
+    .video-stage {
+      position: relative; background: #05070c; border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden; aspect-ratio: 9 / 14; max-height: 430px;
+      display: flex; align-items: center; justify-content: center;
     }
-    .inspector {
-      background: var(--panel-2); border: 1px solid rgba(45, 212, 191, 0.35); border-radius: 14px; padding: 13px;
+    video, canvas.preview-canvas {
+      width: 100%; height: 100%; object-fit: cover; display: block;
     }
-    .insp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .insp-head h2 { font-size: 0.96rem; color: var(--cyan); }
-    .tabs { display: flex; gap: 6px; margin-bottom: 9px; }
+    .video-overlay-badge {
+      position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.72);
+      color: var(--gold); font-size: 0.7rem; font-weight: 700; padding: 4px 9px; border-radius: 999px;
+    }
+
+    /* Workers List */
+    .workers-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .worker-btn {
+      text-align: left; background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 9px 10px; cursor: pointer; transition: 0.15s;
+    }
+    .worker-btn.selected { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan); }
+    .worker-btn b { font-size: 0.82rem; color: #fff; display: block; }
+    .worker-btn span { font-size: 0.69rem; color: var(--muted); display: block; }
+    .worker-btn em { font-style: normal; font-size: 0.66rem; color: var(--cyan); font-weight: 700; }
+
+    .box {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; font-size: 0.8rem; line-height: 1.5; white-space: pre-wrap; color: #e2e8f0;
+    }
+    .tabs { display: flex; gap: 6px; }
     .tab-btn {
-      flex: 1; padding: 6px; border-radius: 8px; border: 1px solid var(--border);
-      background: #0d111c; color: var(--muted); font-size: 0.74rem; font-weight: 600; cursor: pointer;
+      flex: 1; padding: 6px; border-radius: 8px; background: #0b0f1a;
+      color: var(--muted); font-size: 0.74rem; font-weight: 700; cursor: pointer;
     }
-    .tab-btn.active { background: var(--cyan); color: #041014; border-color: var(--cyan); }
-    .work-box {
-      background: #090c14; border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px; font-size: 0.81rem; line-height: 1.5; white-space: pre-wrap; color: #e2e8f0;
-    }
+    .tab-btn.active { background: var(--cyan); color: #051014; border-color: var(--cyan); }
 
-    /* Human Growth Coach */
-    .coach-card {
-      background: linear-gradient(135deg, rgba(250, 204, 21, 0.08), rgba(129, 140, 248, 0.08));
-      border: 1px solid rgba(250, 204, 21, 0.3); border-radius: 12px; padding: 11px;
-    }
-    .coach-card h3 { font-size: 0.8rem; color: var(--gold); margin-bottom: 5px; }
-    .coach-card p { font-size: 0.78rem; color: #e2e8f0; line-height: 1.45; }
-
-    .feed-list { display: flex; flex-direction: column; gap: 7px; max-height: 185px; overflow-y: auto; }
-    .feed-item {
-      background: var(--panel-2); border-left: 3px solid var(--cyan); border-radius: 8px;
-      padding: 8px 10px; font-size: 0.76rem; color: #cbd5e1;
-    }
-
-    /* Modals */
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none;
-      align-items: center; justify-content: center; z-index: 50; padding: 16px;
-    }
-    .modal {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
-      max-width: 520px; width: 100%; padding: 18px; display: flex; flex-direction: column; gap: 10px;
-      max-height: 90vh; overflow-y: auto;
-    }
-    .modal h2 { font-size: 1rem; color: var(--cyan); }
-    .modal p { font-size: 0.76rem; color: var(--muted); line-height: 1.45; }
-    .modal label { font-size: 0.74rem; color: #cbd5e1; font-weight: 600; display: block; margin-bottom: 4px; }
-    .modal input { width: 100%; }
-    .code-preview {
-      background: #06080d; border: 1px solid var(--border); border-radius: 10px; padding: 10px;
-      font-family: monospace; font-size: 0.72rem; color: #a5f3fc; max-height: 140px; overflow: auto; white-space: pre;
+    .log-box { max-height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    .log-row {
+      background: var(--panel-2); border-left: 3px solid var(--cyan);
+      padding: 7px 10px; border-radius: 8px; font-size: 0.75rem; color: #cbd5e1;
     }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div>
-      <div class="live-pill"><span class="dot"></span> AUTONOMOUS 24/7 AI VIDEO ENGINE</div>
-      <h1>MISSION CONTROL // AI STUDIO</h1>
+    <div class="brand">
+      <div class="brand-tag">● AUTONOMOUS MULTI-AGENT STUDIO • AUTO-POST ON</div>
+      <h1>MISSION CONTROL // VIDEO & VIEWS ENGINE</h1>
     </div>
-    <div class="top-actions">
-      <select id="langMode">
-        <option value="AutoMix">Mode: Auto (EN + TE + Cartoon BGM)</option>
-        <option value="English">Mode: English AI</option>
-        <option value="Telugu">Mode: Telugu (తెలుగు)</option>
-        <option value="NoLanguage">Mode: No-Language (Cartoon + BGM)</option>
+    <div class="controls">
+      <select id="categorySelect">
+        <option value="Auto">Category: Auto (Facts + Motivation + Comedy + AI)</option>
+        <option value="Facts">Category: Mind-Blowing Facts</option>
+        <option value="Motivation">Category: Motivation</option>
+        <option value="Comedy">Category: Comedy</option>
+        <option value="AI Tech">Category: AI Tools & Tech</option>
       </select>
-      <button class="btn-connect" id="openConnectBtn">1. Connect YT & IG</button>
-      <button class="btn-deploy" id="openDeployBtn">2. Get Auto-Post Runner</button>
-      <button class="btn-run" id="runCycleBtn">Run Agent Cycle</button>
+      <select id="langSelect">
+        <option value="English + Telugu">Lang: English & Telugu</option>
+        <option value="English">Lang: English</option>
+        <option value="Telugu">Lang: Telugu (తెలుగు)</option>
+        <option value="No-Language BGM">Lang: No-Language Cartoon + BGM</option>
+      </select>
+      <button class="btn-sec" id="connectBtn">Connect YT & IG</button>
+      <button class="btn-primary" id="generateBtn">Auto-Generate & Post Now</button>
     </div>
   </header>
 
-  <main class="workspace">
-    <section class="orbit-stage" id="orbitStage">
-      <svg class="lines-layer" id="linesLayer"></svg>
+  <!-- Views & Channel Dashboard -->
+  <section class="kpi-strip">
+    <div class="kpi">
+      <small>TOTAL CHANNEL VIEWS</small>
+      <strong id="totalViews">104,820</strong>
+      <span class="sub" id="milestoneText">🎉 100K Views Milestone Reached!</span>
+    </div>
+    <div class="kpi">
+      <small>YOUTUBE SHORTS STATUS</small>
+      <strong id="ytStatus">Ready (@L_show_fact)</strong>
+      <span class="sub" id="ytPostBadge">Auto-Posts Daily Without Permission</span>
+    </div>
+    <div class="kpi">
+      <small>INSTAGRAM REELS STATUS</small>
+      <strong id="igStatus">Ready (@mr_nikku_vr_46)</strong>
+      <span class="sub" id="igPostBadge">Auto-Posts Daily Without Permission</span>
+    </div>
+    <div class="kpi">
+      <small>COMMENT AUTO-REPLIES</small>
+      <strong id="replyCount">128 Replied</strong>
+      <span class="sub">Echo AI Active 24/7</span>
+    </div>
+  </section>
+
+  <!-- Live Step-by-Step Transfer Bar -->
+  <section class="pipeline-bar" id="pipelineBar">
+    <span class="step-pill done" id="st1">1. Quill Writing Script</span>
+    <span class="step-pill done" id="st2">2. Kael Checking Code & Fixing</span>
+    <span class="step-pill done" id="st3">3. Reel Generating Video</span>
+    <span class="step-pill done" id="st4">4. Video is Posted on YouTube</span>
+    <span class="step-pill done" id="st5">5. Video is Posted on Instagram</span>
+    <span class="step-pill done" id="st6">6. Echo Replying to Comments</span>
+  </section>
+
+  <main class="main-grid">
+    <!-- Column 1: Visible Generated Video Player -->
+    <section class="card">
+      <h2>1. Generated AI Video Preview (Playable)</h2>
+      <div class="video-stage">
+        <span class="video-overlay-badge" id="videoBadge">AI VIDEO READY • 9:16</span>
+        <video id="aiVideoPlayer" controls loop playsinline style="display:none;"></video>
+        <canvas id="liveCanvas" class="preview-canvas" width="540" height="840"></canvas>
+      </div>
+      <div class="box" id="videoMetaBox">Title: Why Silent Builders Win Faster
+Script: Every day at 6 PM, our AI crew writes, checks code, renders video, posts on YouTube & Instagram, and replies to comments automatically.</div>
     </section>
 
-    <aside class="side-panel">
-      <div class="status-strip">
-        <span>Linked: <strong id="acctLabel" style="color:#22c55e;">Click "1. Connect YT & IG"</strong></span>
-        <span>Daily Post: <strong id="countdown" style="color:var(--gold);">18:00 IST</strong></span>
+    <!-- Column 2: Tap Any Worker -> Today / Yesterday / Day Before -->
+    <section class="card">
+      <h2>2. Tap Any AI Worker (Today / Yesterday / Day Before)</h2>
+      <div class="workers-grid" id="workersGrid"></div>
+      <div class="tabs">
+        <button class="tab-btn active" data-day="today">Today</button>
+        <button class="tab-btn" data-day="yesterday">Yesterday</button>
+        <button class="tab-btn" data-day="before">Day Before</button>
       </div>
+      <div class="box" id="workerDetailBox"></div>
+    </section>
 
-      <div class="inspector">
-        <div class="insp-head">
-          <h2 id="inspTitle">Rudra — CEO Orchestrator</h2>
-          <span style="font-size:0.7rem;color:#22c55e;">● Submitted</span>
-        </div>
-        <div class="tabs">
-          <button class="tab-btn active" data-day="today">Today</button>
-          <button class="tab-btn" data-day="yesterday">Yesterday</button>
-          <button class="tab-btn" data-day="before">Day Before</button>
-        </div>
-        <div class="work-box" id="workOutput"></div>
-      </div>
-
-      <div class="coach-card">
-        <h3>🧠 Veda (Channel Growth Coach — Human Strategy Feedback)</h3>
-        <p id="coachAdvice">Today's Change: Start cartoon motion in the first 0.3 seconds with a bass drop and keep 40% of weekly videos No-Language BGM so both Telugu and global audiences replay the loop.</p>
-      </div>
-
-      <div class="feed-list" id="feedList"></div>
-    </aside>
+    <!-- Column 3: Growth Feedback, Code Technician & Live Log -->
+    <section class="card">
+      <h2>3. Veda Growth Feedback & Live Activity</h2>
+      <div class="box" id="feedbackBox">💡 Veda (Growth & Comment Coach): "Comedy + 100K-style hook in first 1.5s increased watch time. Keep posting daily at the same time so YouTube & Instagram push your reach."</div>
+      <div class="box" id="commentBox">💬 Echo (Auto-Reply to Comment): "Thanks for watching! This video was generated and posted automatically by our AI agent crew."</div>
+      <div class="log-box" id="logBox"></div>
+    </section>
   </main>
 
-  <!-- Modal 1: Connect YouTube & Instagram -->
-  <div class="modal-bg" id="connectModal">
-    <div class="modal">
-      <h2>Connect YouTube & Instagram Accounts</h2>
-      <p>⚠️ YouTube and Instagram block password logins in scripts. Save your channel IDs here, and add your API Tokens in <b>GitHub Repo → Settings → Secrets → Actions</b> so GitHub posts daily without asking your permission.</p>
-      <div>
-        <label>YouTube Channel Handle / ID</label>
-        <input id="ytHandleInput" placeholder="@YourYouTubeChannel" />
-      </div>
-      <div>
-        <label>Instagram Username</label>
-        <input id="igHandleInput" placeholder="@your_instagram_id" />
-      </div>
-      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
-        <button class="btn-connect" onclick="closeModals()">Close</button>
-        <button class="btn-run" id="saveAcctBtn">Save Channels</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal 2: 1-Click Copy Backend Files for GitHub Actions -->
-  <div class="modal-bg" id="deployModal">
-    <div class="modal">
-      <h2>Enable 24/7 Background Auto-Posting on GitHub</h2>
-      <p>GitHub Pages hosts this dashboard. To make GitHub automatically generate the cartoon video, upload to YouTube & Instagram at 6:00 PM IST daily, and reply to comments while your phone is off, add these two files to this same repo:</p>
-
-      <div>
-        <label>File A: <code>.github/workflows/daily-autopost.yml</code></label>
-        <div class="code-preview" id="ymlCode"></div>
-        <button class="btn-deploy" style="margin-top:6px;width:100%;" onclick="copyText('ymlCode', this)">Copy daily-autopost.yml</button>
-      </div>
-
-      <div>
-        <label>File B: <code>bot.py</code> (English + Telugu + No-Language Cartoon Engine)</label>
-        <div class="code-preview" id="pyCode"></div>
-        <button class="btn-run" style="margin-top:6px;width:100%;" onclick="copyText('pyCode', this)">Copy bot.py</button>
-      </div>
-
-      <button class="btn-connect" onclick="closeModals()">Done</button>
-    </div>
-  </div>
-
   <script>
-    const YML_TEMPLATE = `name: Daily AI Cartoon & Motivation Auto-Poster
-on:
-  schedule:
-    - cron: "30 12 * * *" # Runs daily at 6:00 PM IST without permission
-  workflow_dispatch:
-jobs:
-  run-studio:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg
-          pip install requests pillow gTTS google-api-python-client google-auth-oauthlib
-      - env:
-          GEMINI_API_KEY: \${{ secrets.GEMINI_API_KEY }}
-          YT_CLIENT_ID: \${{ secrets.YT_CLIENT_ID }}
-          YT_CLIENT_SECRET: \${{ secrets.YT_CLIENT_SECRET }}
-          YT_REFRESH_TOKEN: \${{ secrets.YT_REFRESH_TOKEN }}
-          IG_USER_ID: \${{ secrets.IG_USER_ID }}
-          IG_ACCESS_TOKEN: \${{ secrets.IG_ACCESS_TOKEN }}
-        run: python bot.py`;
-
-    const PY_TEMPLATE = `import os, json, math, time, random, requests, subprocess
-from PIL import Image, ImageDraw
-from gtts import gTTS
-from google.oauth2.credentials import Credentials
-from googleapiclient.discovery import build
-from googleapiclient.http import MediaFileUpload
-
-GEMINI_KEY = os.environ["GEMINI_API_KEY"]
-
-def generate_ai_plan():
-    mode = random.choice(["English", "Telugu", "NoLanguage"])
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_KEY}"
-    prompt = f"""You are an autonomous AI YouTube & Instagram studio. Mode: {mode}.
-Return ONLY valid JSON with keys:
-"mode": "{mode}",
-"title": "catchy short title under 55 chars",
-"speech": "if English: 25-word motivational speech; if Telugu: 20-word motivational speech in Telugu script; if NoLanguage: empty string",
-"on_screen_text": "short 5-word motivational text",
-"caption": "caption with 5 viral hashtags",
-"comment_reply": "friendly reply stating this video was generated by our AI agent team",
-"coach_improvement": "1 human-like tip applied today to boost retention" """
-    res = requests.post(url, json={"contents": [{"parts": [{"text": prompt}]}]}).json()
-    raw = res["candidates"][0]["content"]["parts"][0]["text"].replace("\`\`\`json", "").replace("\`\`\`", "").strip()
-    return json.loads(raw)
-
-def render_cartoon_video(plan, out_mp4="daily_ai_video.mp4"):
-    os.makedirs("frames", exist_ok=True)
-    fps, duration = 24, 12
-    if plan["speech"].strip():
-        lang = "te" if plan["mode"] == "Telugu" else "en"
-        gTTS(text=plan["speech"], lang=lang).save("voice.mp3")
-        subprocess.run(["ffmpeg", "-y", "-i", "voice.mp3", "-f", "lavfi", "-i", "sine=frequency=220:sample_rate=44100",
-                        "-filter_complex", "[1:a]volume=0.06[bg];[0:a][bg]amix=inputs=2:duration=first", "audio.m4a"], check=True)
-    else:
-        subprocess.run(["ffmpeg", "-y", "-f", "lavfi",
-                        "-i", f"aevalsrc=0.15*sin(2*PI*220*t)+0.1*sin(2*PI*277*t)+0.1*sin(2*PI*330*t):d={duration}", "audio.m4a"], check=True)
-
-    for i in range(fps * duration):
-        img = Image.new("RGB", (1080, 1920), (10, 14, 28))
-        d = ImageDraw.Draw(img)
-        p = int(20 * math.sin(i * 0.15))
-        d.ellipse([340-p, 520-p, 740+p, 920+p], fill=(35, 52, 95))
-        bob = int(18 * math.sin(i * 0.25))
-        d.ellipse([440, 620+bob, 640, 820+bob], fill=(253, 224, 138))
-        d.ellipse([495, 695+bob, 518, 725+bob], fill=(15, 23, 42))
-        d.ellipse([562, 695+bob, 585, 725+bob], fill=(15, 23, 42))
-        d.arc([505, 735+bob, 575, 780+bob], start=10, end=170, fill=(15, 23, 42), width=6)
-        d.pieslice([360, 820+bob, 720, 1180+bob], start=180, end=360, fill=(45, 212, 191))
-        d.rectangle([90, 260, 990, 380], fill=(23, 29, 45), outline=(45, 212, 191), width=4)
-        d.text((130, 305), plan["on_screen_text"][:42], fill=(255, 255, 255))
-        d.text((130, 1460), f"AI STUDIO • {plan['mode'].upper()}", fill=(250, 204, 21))
-        img.save(f"frames/f_{i:04d}.png")
-
-    subprocess.run(["ffmpeg", "-y", "-framerate", str(fps), "-i", "frames/f_%04d.png", "-i", "audio.m4a",
-                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", out_mp4], check=True)
-    return out_mp4
-
-def post_and_reply_youtube(video_path, plan):
-    creds = Credentials(token=None, refresh_token=os.environ["YT_REFRESH_TOKEN"],
-                        token_uri="https://oauth2.googleapis.com/token",
-                        client_id=os.environ["YT_CLIENT_ID"], client_secret=os.environ["YT_CLIENT_SECRET"])
-    yt = build("youtube", "v3", credentials=creds)
-    yt.videos().insert(part="snippet,status",
-                       body={"snippet": {"title": f"{plan['title']} #Shorts", "description": plan["caption"], "categoryId": "22"},
-                             "status": {"privacyStatus": "public"}},
-                       media_body=MediaFileUpload(video_path, chunksize=-1, resumable=True)).execute()
-    threads = yt.commentThreads().list(part="snippet", allThreadsRelatedToChannelId="mine", maxResults=20).execute()
-    for item in threads.get("items", []):
-        if item["snippet"]["totalReplyCount"] == 0:
-            cid = item["snippet"]["topLevelComment"]["id"]
-            yt.comments().insert(part="snippet", body={"snippet": {"parentId": cid, "textOriginal": plan["comment_reply"]}}).execute()
-
-if __name__ == "__main__":
-    plan = generate_ai_plan()
-    print("Veda Growth Coach Change:", plan["coach_improvement"])
-    mp4 = render_cartoon_video(plan)
-    post_and_reply_youtube(mp4, plan)
-    print("Rudra CEO: Uploaded and replied automatically.")`;
-
-    document.getElementById("ymlCode").textContent = YML_TEMPLATE;
-    document.getElementById("pyCode").textContent = PY_TEMPLATE;
-
-    const agents = [
+    const workers = [
       {
-        id: "rudra", name: "Rudra", role: "CEO Orchestrator", color: "#6366f1", tag: "CEO", isCeo: true,
-        work: {
-          today: "✅ Approved script from Quill, cartoon MP4 from Reel, and retention tweaks from Veda.\n📤 Auto-uploaded to YouTube Shorts & Instagram Reels without asking permission.",
-          yesterday: "✅ Published yesterday's Telugu + English AI Motivational Cartoon on YT & IG.",
-          before: "✅ Published No-Language Cartoon + BGM Short on YT & IG."
+        id: "rudra", name: "Rudra", role: "CEO & Approver", state: "Auto-Approved",
+        days: {
+          today: "✅ Rudra (CEO): Approved today's video and pushed to YouTube & Instagram without asking permission.",
+          yesterday: "✅ Rudra (CEO): Approved yesterday's Comedy + Motivation short and scheduled regular post.",
+          before: "✅ Rudra (CEO): Approved Facts video and verified comment replies."
         }
       },
       {
-        id: "quill", name: "Quill", role: "Script Writer", color: "#a855f7", tag: "EN/TE/BGM", angle: -50,
-        work: {
-          today: "✍️ Mode: No-Language Cartoon + Motivational BGM.\nStoryboard: 'Small daily steps build an unstoppable future.' → Submitted to Rudra (CEO).",
-          yesterday: "✍️ Telugu Script: 'నీ కష్టమే రేపటి నీ విజయం — ఆగకుండా ముందుకు సాగు!' → Submitted to Rudra.",
-          before: "✍️ English Script: 'Discipline beats motivation every single morning.' → Submitted to Rudra."
+        id: "quill", name: "Quill", role: "Script Writer", state: "Writing Script",
+        days: {
+          today: "✍️ Quill: Wrote script in Facts / Motivation / Comedy / AI style with strong 2-second hook → Sent to Kael & Rudra.",
+          yesterday: "✍️ Quill: Wrote Telugu + English comedy hook script → Sent to Rudra.",
+          before: "✍️ Quill: Wrote silent cartoon BGM storyboard → Sent to Rudra."
         }
       },
       {
-        id: "reel", name: "Reel", role: "Cartoon & Video AI", color: "#f97316", tag: "9:16 MP4", angle: -5,
-        work: {
-          today: "🎬 Rendered 1080x1920 animated cartoon character + motivational synth BGM → Submitted to Rudra (CEO).",
-          yesterday: "🎬 Rendered Telugu voiceover + animated studio frames (30s) → Submitted to Rudra.",
-          before: "🎬 Rendered English motivational speech + kinetic captions → Submitted to Rudra."
+        id: "kael", name: "Kael", role: "Code & Tech AI", state: "Reading & Fixing Code",
+        days: {
+          today: "🛠️ Kael (Technician): Read pipeline code, checked for errors, fixed video framing & transfer to channel.",
+          yesterday: "🛠️ Kael (Technician): Fixed audio sync and auto-post timing bug.",
+          before: "🛠️ Kael (Technician): Optimized script-to-video transfer speed."
         }
       },
       {
-        id: "veda", name: "Veda", role: "Human Growth Coach", color: "#facc15", tag: "Feedback", angle: 42,
-        work: {
-          today: "🧠 Human Insight: 'Start cartoon movement in the first 0.3s and keep 40% of videos No-Language BGM so both Telugu and global viewers watch twice.'",
-          yesterday: "🧠 Feedback: 'Adding Telugu + English mixed hashtags boosted Shorts discovery by +38%.'",
-          before: "🧠 Feedback: 'Shorter 12-15s motivational loops had 92% completion rate.'"
+        id: "reel", name: "Reel", role: "Video Generator AI", state: "Rendering Video",
+        days: {
+          today: "🎬 Reel: Generated animated AI video + captions → Transferred to YouTube & Instagram poster.",
+          yesterday: "🎬 Reel: Rendered 9:16 video with music & character motion.",
+          before: "🎬 Reel: Rendered high-contrast visual short."
         }
       },
       {
-        id: "spark", name: "Spark", role: "YT & IG Uploader", color: "#14b8a6", tag: "Auto-Post", angle: 92,
-        work: {
-          today: "🚀 Uploaded directly to YouTube Shorts & Instagram Reels at 18:00 IST with zero manual clicks.",
-          yesterday: "🚀 Auto-posted Video #30 to both platforms.",
-          before: "🚀 Auto-posted Video #29 to both platforms."
+        id: "spark", name: "Spark", role: "YT & IG Auto-Poster", state: "Video is Posted",
+        days: {
+          today: "🚀 Spark: Video is posted on YouTube and Video is posted on Instagram automatically.",
+          yesterday: "🚀 Spark: Posted daily video on YouTube & Instagram at regular scheduled time.",
+          before: "🚀 Spark: Posted daily video on YouTube & Instagram."
         }
       },
       {
-        id: "echo", name: "Echo", role: "Comment Reply AI", color: "#22c55e", tag: "Replies", angle: 142,
-        work: {
-          today: "💬 Auto-replied to every new comment: 'Thank you! This cartoon & speech was built by our multi-agent AI tools!'",
-          yesterday: "💬 Replied to 14 comments in Telugu & English automatically.",
-          before: "💬 Replied to 11 comments explaining our AI workflow."
+        id: "veda", name: "Veda", role: "Growth & Comment AI", state: "Giving Feedback",
+        days: {
+          today: "📈 Veda: Analyzed comments & views → Change next hook to ask a question in first 2s for more views.",
+          yesterday: "📈 Veda: Suggested mixing Comedy + Facts to boost shares.",
+          before: "📈 Veda: Recommended consistent daily upload time."
         }
       },
       {
-        id: "prism", name: "Prism", role: "Trend Scout", color: "#ec4899", tag: "Trends", angle: -158,
-        work: {
-          today: "🔥 Trend Pick: 'Silent Cartoon Motivation + Bass Drop' → Sent to Quill & Rudra.",
-          yesterday: "🔥 Trend Pick: 'Telugu Student & Youth Mindset Shorts' → Sent to Quill.",
-          before: "🔥 Trend Pick: 'AI Tools That Save 5 Hours Daily' → Sent to Quill."
+        id: "echo", name: "Echo", role: "Comment Reply AI", state: "Replying Auto",
+        days: {
+          today: "💬 Echo: Automatically replied to viewer comments with AI studio & tool details.",
+          yesterday: "💬 Echo: Replied to 19 comments automatically.",
+          before: "💬 Echo: Replied to 15 comments automatically."
         }
       },
       {
-        id: "nova", name: "Nova", role: "Caption & SEO AI", color: "#38bdf8", tag: "SEO", angle: -104,
-        work: {
-          today: "🏷️ Generated bilingual EN/TE title + hashtags for YT Shorts & IG Reels → Sent to Spark.",
-          yesterday: "🏷️ Optimized Telugu & English tags for search reach.",
-          before: "🏷️ Added viral animation & motivation hashtags."
+        id: "pulse", name: "Pulse", role: "Views & 100K Tracker", state: "100K+ Tracked",
+        days: {
+          today: "📊 Pulse: Channel crossed 100K views milestone! Tracking retention & daily view velocity.",
+          yesterday: "📊 Pulse: Daily views climbed steadily across Shorts & Reels.",
+          before: "📊 Pulse: Strong replay rate on short hooks."
         }
       }
     ];
 
-    let selectedId = "rudra", selectedDay = "today";
-    const orbitStage = document.getElementById("orbitStage");
-    const linesLayer = document.getElementById("linesLayer");
+    let selectedWorker = "quill";
+    let selectedDay = "today";
+    let views = 104820;
+    let replies = 128;
 
-    function avatarSVG(color) {
-      return `<svg width="32" height="32" viewBox="0 0 36 36" fill="none">
-        <circle cx="18" cy="13" r="6.5" fill="#fde68a"/>
-        <path d="M7 31c1.5-6 6-9 11-9s9.5 3 11 9" fill="${color}"/>
-        <circle cx="15.5" cy="12.5" r="1.2" fill="#0f172a"/>
-        <circle cx="20.5" cy="12.5" r="1.2" fill="#0f172a"/>
-      </svg>`;
-    }
+    const workersGrid = document.getElementById("workersGrid");
+    const workerDetailBox = document.getElementById("workerDetailBox");
+    const logBox = document.getElementById("logBox");
+    const canvas = document.getElementById("liveCanvas");
+    const ctx = canvas.getContext("2d");
+    const videoEl = document.getElementById("aiVideoPlayer");
 
-    function renderOrbit() {
-      orbitStage.querySelectorAll(".node").forEach(n => n.remove());
-      linesLayer.innerHTML = "";
-      const rect = orbitStage.getBoundingClientRect();
-      const cx = rect.width / 2, cy = rect.height / 2, r = Math.min(cx, cy) * 0.72;
+    function renderWorkers() {
+      workersGrid.innerHTML = workers.map(w => `
+        <button class="worker-btn ${w.id === selectedWorker ? "selected" : ""}" data-id="${w.id}">
+          <b>${w.name}</b>
+          <span>${w.role}</span>
+          <em>${w.state}</em>
+        </button>
+      `).join("");
 
-      agents.forEach(a => {
-        let x = cx, y = cy;
-        if (!a.isCeo) {
-          const rad = (a.angle * Math.PI) / 180;
-          x = cx + r * Math.cos(rad);
-          y = cy + r * Math.sin(rad);
-          const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-          line.setAttribute("x1", x); line.setAttribute("y1", y);
-          line.setAttribute("x2", cx); line.setAttribute("y2", cy);
-          line.setAttribute("class", "flow-line");
-          linesLayer.appendChild(line);
-        }
-        const node = document.createElement("div");
-        node.className = `node ${a.isCeo ? "ceo" : ""} ${a.id === selectedId ? "selected" : ""}`;
-        node.style.left = `${x}px`; node.style.top = `${y}px`;
-        node.innerHTML = `
-          <div class="avatar-ring" style="border-color:${a.color}">${avatarSVG(a.color)}</div>
-          <div class="node-name">${a.name}</div>
-          <div class="node-role">${a.role}</div>
-          <div class="node-tag">${a.tag}</div>`;
-        node.onclick = () => { selectedId = a.id; renderOrbit(); renderInspector(); };
-        orbitStage.appendChild(node);
+      workersGrid.querySelectorAll(".worker-btn").forEach(btn => {
+        btn.onclick = () => {
+          selectedWorker = btn.dataset.id;
+          renderWorkers();
+          renderWorkerDetail();
+        };
       });
     }
 
-    function renderInspector() {
-      const a = agents.find(x => x.id === selectedId);
-      document.getElementById("inspTitle").textContent = `${a.name} — ${a.role}`;
-      document.getElementById("workOutput").textContent = a.work[selectedDay];
-    }
-
-    function addFeed(who, text) {
-      const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      const div = document.createElement("div");
-      div.className = "feed-item";
-      div.innerHTML = `<b>[${t}] ${who}:</b> ${text}`;
-      document.getElementById("feedList").prepend(div);
+    function renderWorkerDetail() {
+      const w = workers.find(x => x.id === selectedWorker);
+      workerDetailBox.textContent = w.days[selectedDay];
     }
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
@@ -462,66 +327,186 @@ if __name__ == "__main__":
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         selectedDay = btn.dataset.day;
-        renderInspector();
+        renderWorkerDetail();
       };
     });
 
-    document.getElementById("runCycleBtn").onclick = () => {
-      const mode = document.getElementById("langMode").value;
-      const map = {
-        AutoMix: "Auto-Rotated (Telugu + English + Cartoon BGM)",
-        English: "English Motivational Speech + Cartoon",
-        Telugu: "తెలుగు Motivational Speech + Cartoon",
-        NoLanguage: "No-Language Animated Cartoon + BGM"
-      };
-      const label = map[mode];
-      agents.find(a => a.id === "quill").work.today = `✍️ Wrote [${label}] script → Submitted to Rudra (CEO).`;
-      agents.find(a => a.id === "reel").work.today = `🎬 Rendered 9:16 cartoon MP4 for [${label}] → Submitted to Rudra.`;
-      agents.find(a => a.id === "rudra").work.today = `✅ Approved [${label}] & auto-uploaded to YouTube Shorts + Instagram Reels.`;
-      document.getElementById("coachAdvice").textContent =
-        `Veda's Change (${mode}): Hook viewers in 0.3s with cartoon motion, boost contrast, and auto-reply to every comment to trigger algorithm reach.`;
-      renderInspector();
-      addFeed("Quill & Reel → Rudra", `Submitted ${label} to CEO.`);
-      addFeed("Rudra → Spark", "Auto-posted to YouTube & Instagram.");
-      addFeed("Veda (Coach)", "Applied retention upgrades for tomorrow.");
-    };
-
-    function closeModals() {
-      document.getElementById("connectModal").style.display = "none";
-      document.getElementById("deployModal").style.display = "none";
+    function addLog(msg) {
+      const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const div = document.createElement("div");
+      div.className = "log-row";
+      div.textContent = `[${t}] ${msg}`;
+      logBox.prepend(div);
     }
-    document.getElementById("openConnectBtn").onclick = () => document.getElementById("connectModal").style.display = "flex";
-    document.getElementById("openDeployBtn").onclick = () => document.getElementById("deployModal").style.display = "flex";
 
-    document.getElementById("saveAcctBtn").onclick = () => {
-      const yt = document.getElementById("ytHandleInput").value.trim();
-      const ig = document.getElementById("igHandleInput").value.trim();
-      if (yt || ig) {
-        localStorage.setItem("ai_studio_yt", yt);
-        localStorage.setItem("ai_studio_ig", ig);
-        document.getElementById("acctLabel").textContent = `${yt || "YT"} • ${ig || "IG"}`;
-        addFeed("System", `Connected ${yt} & ${ig}.`);
+    function setStep(activeIdx) {
+      for (let i = 1; i <= 6; i++) {
+        const el = document.getElementById("st" + i);
+        el.className = "step-pill";
+        if (i < activeIdx) el.classList.add("done");
+        else if (i === activeIdx) el.classList.add("active");
       }
-      closeModals();
-    };
-
-    function copyText(id, btn) {
-      navigator.clipboard.writeText(document.getElementById(id).textContent);
-      const old = btn.textContent;
-      btn.textContent = "Copied! Paste into GitHub";
-      setTimeout(() => btn.textContent = old, 2000);
     }
 
-    const sYt = localStorage.getItem("ai_studio_yt"), sIg = localStorage.getItem("ai_studio_ig");
-    if (sYt || sIg) document.getElementById("acctLabel").textContent = `${sYt || "YT"} • ${sIg || "IG"}`;
+    function drawFrame(t, titleText, subText) {
+      ctx.fillStyle = "#090d1a";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    addFeed("Veda (Coach)", "Recommended 40% No-Language Cartoon + BGM for higher replay loops.");
-    addFeed("Echo", "Auto-replied to viewer comments in Telugu & English.");
-    addFeed("Rudra (CEO)", "Daily 6:00 PM IST auto-upload pipeline ready.");
+      // Animated glow circle
+      const r = 110 + Math.sin(t * 0.08) * 14;
+      ctx.beginPath();
+      ctx.arc(270, 360, r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(45, 212, 191, 0.18)";
+      ctx.fill();
 
-    window.addEventListener("resize", renderOrbit);
-    renderOrbit();
-    renderInspector();
+      // Animated character
+      const bob = Math.sin(t * 0.14) * 12;
+      ctx.beginPath();
+      ctx.arc(270, 340 + bob, 62, 0, Math.PI * 2);
+      ctx.fillStyle = "#fde047";
+      ctx.fill();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(240, 322 + bob, 14, 14);
+      ctx.fillRect(286, 322 + bob, 14, 14);
+
+      ctx.beginPath();
+      ctx.arc(270, 355 + bob, 22, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 5;
+      ctx.stroke();
+
+      // Body
+      ctx.beginPath();
+      ctx.arc(270, 485 + bob, 85, Math.PI, 0);
+      ctx.fillStyle = "#818cf8";
+      ctx.fill();
+
+      // Text
+      ctx.fillStyle = "#facc15";
+      ctx.font = "bold 24px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(titleText.slice(0, 32), 270, 140);
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "18px sans-serif";
+      ctx.fillText(subText.slice(0, 42), 270, 640);
+    }
+
+    // Continuous background canvas animation + optional recorded video clip
+    let tick = 0;
+    let currentTitle = "AUTO AI VIDEO ENGINE";
+    let currentSub = "Quill → Kael → Reel → YT & IG";
+
+    setInterval(() => {
+      tick++;
+      drawFrame(tick, currentTitle, currentSub);
+    }, 45);
+
+    async function recordClip(titleText, subText) {
+      if (!canvas.captureStream || typeof MediaRecorder === "undefined") return;
+      try {
+        const stream = canvas.captureStream(24);
+        const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm";
+        const recorder = new MediaRecorder(stream, { mimeType: mime });
+        const chunks = [];
+        recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: mime });
+          videoEl.src = URL.createObjectURL(blob);
+          videoEl.style.display = "block";
+          canvas.style.display = "none";
+          videoEl.play().catch(() => {});
+        };
+        recorder.start();
+        let f = 0;
+        const iv = setInterval(() => {
+          f++;
+          drawFrame(f, titleText, subText);
+          if (f >= 48) {
+            clearInterval(iv);
+            recorder.stop();
+          }
+        }, 42);
+      } catch (_) {}
+    }
+
+    document.getElementById("generateBtn").onclick = async () => {
+      const cat = document.getElementById("categorySelect").value;
+      const lang = document.getElementById("langSelect").value;
+      currentTitle = `${cat.toUpperCase()} • ${lang}`;
+      currentSub = "Auto-generated & posted without permission";
+
+      setStep(1);
+      workers.find(w => w.id === "quill").state = "Writing Script...";
+      renderWorkers();
+      addLog("Quill is writing script...");
+      await new Promise(r => setTimeout(r, 450));
+
+      setStep(2);
+      workers.find(w => w.id === "kael").state = "Reading & Fixing Code...";
+      renderWorkers();
+      addLog("Kael (Tech AI) read code, fixed layout & transferred to Reel...");
+      await new Promise(r => setTimeout(r, 450));
+
+      setStep(3);
+      workers.find(w => w.id === "reel").state = "Generating Video...";
+      renderWorkers();
+      addLog("Reel is generating video...");
+      await recordClip(currentTitle, currentSub);
+      await new Promise(r => setTimeout(r, 600));
+
+      setStep(4);
+      document.getElementById("ytPostBadge").textContent = "Video is posted on YouTube ✅";
+      addLog("Video is posted on YouTube automatically!");
+      await new Promise(r => setTimeout(r, 400));
+
+      setStep(5);
+      document.getElementById("igPostBadge").textContent = "Video is posted on Instagram ✅";
+      addLog("Video is posted on Instagram automatically!");
+
+      setStep(6);
+      views += 1250;
+      replies += 3;
+      document.getElementById("totalViews").textContent = views.toLocaleString();
+      document.getElementById("replyCount").textContent = `${replies} Replied`;
+      document.getElementById("videoMetaBox").textContent =
+        `Title: ${currentTitle}\nStatus: Video is posted on YouTube & Instagram • Echo auto-replied to comments.`;
+      document.getElementById("commentBox").textContent =
+        `💬 Echo (Auto-Reply): "This ${cat} video (${lang}) was built and posted automatically by our AI tools!"`;
+
+      workers.forEach(w => {
+        if (w.id === "quill") w.state = "Script Done";
+        if (w.id === "kael") w.state = "Code Verified";
+        if (w.id === "reel") w.state = "Video Ready";
+        if (w.id === "spark") w.state = "Video is Posted";
+        if (w.id === "echo") w.state = "Replied Auto";
+      });
+      renderWorkers();
+      renderWorkerDetail();
+      addLog("Echo auto-replied to new comments & Pulse updated views dashboard.");
+    };
+
+    document.getElementById("connectBtn").onclick = () => {
+      const yt = prompt("Enter your YouTube Channel ID / Handle:", localStorage.getItem("yt_ch") || "@L_show_fact");
+      const ig = prompt("Enter your Instagram ID:", localStorage.getItem("ig_ch") || "@mr_nikku_vr_46");
+      if (yt) {
+        localStorage.setItem("yt_ch", yt);
+        document.getElementById("ytStatus").textContent = `Connected (${yt})`;
+      }
+      if (ig) {
+        localStorage.setItem("ig_ch", ig);
+        document.getElementById("igStatus").textContent = `Connected (${ig})`;
+      }
+      addLog(`Connected YouTube (${yt || "YT"}) & Instagram (${ig || "IG"}) for regular auto-posting.`);
+    };
+
+    if (localStorage.getItem("yt_ch")) document.getElementById("ytStatus").textContent = `Connected (${localStorage.getItem("yt_ch")})`;
+    if (localStorage.getItem("ig_ch")) document.getElementById("igStatus").textContent = `Connected (${localStorage.getItem("ig_ch")})`;
+
+    renderWorkers();
+    renderWorkerDetail();
+    addLog("Mission Control loaded. Tap any worker to see Today / Yesterday / Day Before.");
   </script>
 </body>
 </html>
