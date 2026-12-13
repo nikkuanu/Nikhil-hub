@@ -1,1 +1,1034 @@
 
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NIKHIL · NAX | Developer Portfolio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Syne', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#050507',
+            card: '#0d0e13',
+            accent: '#6366f1',
+            emeraldGlow: '#10b981',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #050507;
+      color: #f4f4f6;
+      overflow-x: hidden;
+    }
+
+    /* Subtle noise / grid background */
+    .bg-grid-pattern {
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.14), transparent 55%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 44px 44px, 44px 44px;
+    }
+
+    /* Glassmorphism */
+    .glass {
+      background: rgba(15, 16, 22, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-card {
+      background: linear-gradient(145deg, rgba(22, 24, 33, 0.85), rgba(10, 11, 16, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(99, 102, 241, 0.45);
+      box-shadow: 0 20px 60px rgba(99, 102, 241, 0.15);
+    }
+
+    /* Hero portrait blend */
+    .hero-portrait-mask {
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.95) 55%, rgba(0, 0, 0, 0) 100%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.95) 55%, rgba(0, 0, 0, 0) 100%);
+    }
+
+    /* 3D Flip Card for Interactive Lanyard ID */
+    .id-perspective {
+      perspective: 1200px;
+    }
+
+    .id-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .id-card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .id-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.35rem;
+      overflow: hidden;
+    }
+
+    .id-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Lanyard string sway */
+    @keyframes subtleSwing {
+      0%, 100% { transform: rotate(-1.5deg); }
+      50% { transform: rotate(1.5deg); }
+    }
+
+    .lanyard-idle {
+      animation: subtleSwing 5s ease-in-out infinite;
+      transform-origin: top center;
+    }
+
+    /* Intro screen fade */
+    #intro-loader {
+      transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
+    #intro-loader.hidden-loader {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050507;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #262836;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="bg-obsidian bg-grid-pattern text-zinc-100 antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- ANIMATED INTRO SCREEN -->
+  <div id="intro-loader" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#040406] px-6 text-center">
+    <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-4 py-1.5 font-mono text-xs uppercase tracking-widest text-indigo-300">
+      <span class="h-2 w-2 animate-ping rounded-full bg-indigo-400"></span>
+      NAX STUDIO · PORTFOLIO
+    </div>
+    <h1 class="font-display text-4xl font-extrabold tracking-tight text-white sm:text-6xl">
+      Welcome to my<br />
+      <span class="bg-gradient-to-r from-indigo-400 via-sky-300 to-emerald-300 bg-clip-text text-transparent">Portfolio Website</span>
+    </h1>
+    <p class="mt-3 font-mono text-xs tracking-wider text-zinc-400">NIKHIL · CLASS 10 CBSE · NEW DEVELOPER</p>
+    <div class="mt-7 h-1 w-48 overflow-hidden rounded-full bg-zinc-800">
+      <div id="intro-bar" class="h-full w-0 bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all duration-1000 ease-out"></div>
+    </div>
+  </div>
+
+  <!-- STICKY TOP NAVBAR -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#050507]/80 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+      <a href="#home" class="flex items-center gap-2.5">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 font-display text-sm font-extrabold text-white shadow-lg shadow-indigo-500/30">
+          N
+        </span>
+        <div class="leading-none">
+          <span class="font-display text-base font-extrabold tracking-wider text-white">NIKHIL</span>
+          <span class="mx-1 text-zinc-600">·</span>
+          <span class="font-mono text-xs font-bold tracking-widest text-indigo-400">NAX</span>
+        </div>
+      </a>
+
+      <nav class="hidden items-center gap-6 text-xs font-medium uppercase tracking-wider text-zinc-400 md:flex">
+        <a href="#home" class="transition hover:text-white">Home</a>
+        <a href="#identity" class="transition hover:text-white">ID Badge</a>
+        <a href="#about" class="transition hover:text-white">About</a>
+        <a href="#showcase" class="transition hover:text-white">Showcase</a>
+        <a href="#contact" class="transition hover:text-white">Contact</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <div class="rounded-full border border-white/10 bg-white/5 px-3 py-1 font-mono text-[11px] text-zinc-300">
+          <span class="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+          <span id="live-clock">--:--:-- IST</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section id="home" class="relative overflow-hidden pt-10 pb-16 sm:pt-16 sm:pb-24">
+    <!-- Ambient Spotlight Glow -->
+    <div class="pointer-events-none absolute top-10 left-1/2 -z-10 h-[420px] w-[420px] -translate-x-1/2 rounded-full bg-indigo-600/20 blur-[120px]"></div>
+
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="grid items-center gap-10 lg:grid-cols-12">
+        <!-- Left Typography -->
+        <div class="text-center lg:col-span-7 lg:text-left">
+          <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 font-mono text-xs font-medium text-emerald-300">
+            <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            AVAILABLE FOR CREATIVE PROJECTS
+          </div>
+
+          <p class="font-mono text-xs uppercase tracking-[0.28em] text-zinc-400">
+            BRAND · <span class="font-bold text-indigo-400">NAX</span>
+          </p>
+
+          <h1 class="mt-2 font-display text-6xl font-extrabold leading-[0.95] tracking-tight text-white sm:text-7xl md:text-8xl">
+            NIKHIL
+          </h1>
+
+          <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5 lg:justify-start">
+            <span class="rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-3 py-1 font-mono text-sm font-semibold text-indigo-300">
+              New Developer
+            </span>
+            <span class="rounded-lg border border-white/10 bg-white/5 px-3 py-1 font-mono text-xs text-zinc-300">
+              10th Class · CBSE
+            </span>
+          </div>
+
+          <p class="mx-auto mt-5 max-w-xl text-base leading-relaxed text-zinc-300 sm:text-lg lg:mx-0">
+            Creating Websites That Feel Alive. Turning fresh ideas into clean, interactive, dark-mode web experiences under <span class="font-semibold text-white">NAX</span>.
+          </p>
+
+          <!-- Interactive Quick Social Icons (Tap any icon for info!) -->
+          <div class="mt-7 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+            <button onclick="openInfoModal('whatsapp')" class="group flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20 active:scale-95">
+              <!-- WhatsApp SVG -->
+              <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zM12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.978-1.418A9.955 9.955 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2z"/></svg>
+              WhatsApp
+            </button>
+
+            <button onclick="openInfoModal('instagram')" class="group flex items-center gap-2 rounded-xl border border-pink-500/30 bg-pink-500/10 px-4 py-2.5 text-xs font-semibold text-pink-300 transition hover:bg-pink-500/20 active:scale-95">
+              <!-- Instagram SVG -->
+              <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+              Instagram
+            </button>
+
+            <button onclick="openInfoModal('gmail')" class="group flex items-center gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 px-4 py-2.5 text-xs font-semibold text-sky-300 transition hover:bg-sky-500/20 active:scale-95">
+              <!-- Gmail / Mail SVG -->
+              <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+              Gmail
+            </button>
+
+            <button onclick="openInfoModal('github')" class="group flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-semibold text-zinc-200 transition hover:bg-white/10 active:scale-95">
+              <!-- GitHub SVG -->
+              <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+              GitHub
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Hero Portrait Card -->
+        <div class="relative mx-auto w-full max-w-sm lg:col-span-5">
+          <div class="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-zinc-900/90 via-[#0a0b10] to-[#050507] p-2 shadow-2xl">
+            <div class="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-zinc-950">
+              <!-- Dark studio spotlight behind your photo -->
+              <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_28%,rgba(99,102,241,0.35),rgba(10,11,16,0.92)_72%)]"></div>
+              <img
+                src="1797161015549~2.jpg"
+                alt="Nikhil - NAX Developer"
+                class="hero-portrait-mask relative z-10 h-full w-full object-cover object-top transition duration-500 hover:scale-[1.03]"
+                onerror="this.src='https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80'"
+              />
+              <!-- Bottom overlay caption -->
+              <div class="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#050507] via-[#050507]/85 to-transparent p-5">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="font-mono text-[11px] uppercase tracking-widest text-indigo-400">FOUNDER · NAX</p>
+                    <p class="font-display text-xl font-bold text-white">Nikhil</p>
+                  </div>
+                  <span class="rounded-full border border-white/15 bg-white/10 px-3 py-1 font-mono text-[11px] text-zinc-200">
+                    10th CBSE
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE HANGING LANYARD ID CARD SECTION -->
+  <section id="identity" class="relative py-16 sm:py-20">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="grid items-center gap-12 lg:grid-cols-12">
+        <!-- Left Role & Tappable Skill Pills -->
+        <div class="lg:col-span-6">
+          <p class="font-mono text-xs uppercase tracking-[0.25em] text-indigo-400">DEVELOPER IDENTITY</p>
+          <h2 class="mt-2 font-display text-3xl font-extrabold text-white sm:text-5xl">
+            New Developer.<br />
+            <span class="text-zinc-400">Future Builder.</span>
+          </h2>
+          <p class="mt-4 text-sm leading-relaxed text-zinc-400 sm:text-base">
+            Drag the <span class="font-semibold text-white">NAX Developer Pass</span> to swing it with live physics, or tap the badge to flip between the front profile and back credentials. Tap any skill pill below to inspect details.
+          </p>
+
+          <!-- Tappable Skill Pills -->
+          <div class="mt-6 flex flex-wrap gap-2.5">
+            <button onclick="openInfoModal('html')" class="rounded-xl border border-orange-500/30 bg-orange-500/10 px-3.5 py-2 font-mono text-xs font-medium text-orange-300 transition hover:bg-orange-500/20">
+              HTML5
+            </button>
+            <button onclick="openInfoModal('css')" class="rounded-xl border border-sky-500/30 bg-sky-500/10 px-3.5 py-2 font-mono text-xs font-medium text-sky-300 transition hover:bg-sky-500/20">
+              CSS3 / Tailwind
+            </button>
+            <button onclick="openInfoModal('js')" class="rounded-xl border border-yellow-500/30 bg-yellow-500/10 px-3.5 py-2 font-mono text-xs font-medium text-yellow-300 transition hover:bg-yellow-500/20">
+              JavaScript
+            </button>
+            <button onclick="openInfoModal('webdesign')" class="rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-2 font-mono text-xs font-medium text-indigo-300 transition hover:bg-indigo-500/20">
+              UI / Dark Web Design
+            </button>
+            <button onclick="openInfoModal('github_skill')" class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 font-mono text-xs font-medium text-emerald-300 transition hover:bg-emerald-500/20">
+              GitHub Pages
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Interactive Hanging ID Badge -->
+        <div class="flex flex-col items-center justify-center lg:col-span-6">
+          <!-- Lanyard Strap -->
+          <div id="lanyard-rig" class="lanyard-idle flex flex-col items-center select-none touch-none cursor-grab active:cursor-grabbing">
+            <div class="h-14 w-3 rounded-t-full bg-gradient-to-b from-indigo-600 to-zinc-800 shadow-inner"></div>
+            <div class="h-4 w-7 rounded-md border border-zinc-600 bg-zinc-800 shadow"></div>
+
+            <!-- 3D Flippable ID Card -->
+            <div onclick="flipIdCard()" class="id-perspective -mt-1 h-[410px] w-[285px] sm:w-[300px]">
+              <div id="id-card-inner" class="id-card-inner">
+                <!-- FRONT OF ID CARD -->
+                <div class="id-face glass-card flex flex-col justify-between border border-indigo-500/30 p-5">
+                  <!-- Top Header -->
+                  <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                    <div class="flex items-center gap-2">
+                      <span class="h-2.5 w-2.5 rounded-full bg-indigo-500"></span>
+                      <span class="font-display text-sm font-extrabold tracking-widest text-white">NAX PASS</span>
+                    </div>
+                    <span class="rounded bg-indigo-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-indigo-300">
+                      ID #001
+                    </span>
+                  </div>
+
+                  <!-- Photo Frame -->
+                  <div class="my-3 flex flex-col items-center">
+                    <div class="relative h-32 w-32 overflow-hidden rounded-2xl border-2 border-indigo-400/50 bg-zinc-900 shadow-lg shadow-indigo-500/20">
+                      <img
+                        src="1797161015549~2.jpg"
+                        alt="Nikhil ID Photo"
+                        class="h-full w-full object-cover object-top"
+                        onerror="this.src='https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=500&q=80'"
+                      />
+                    </div>
+                    <h3 class="mt-3 font-display text-2xl font-extrabold tracking-tight text-white">NIKHIL</h3>
+                    <p class="font-mono text-xs font-semibold text-indigo-400">New Developer · NAX</p>
+                  </div>
+
+                  <!-- Credentials Box -->
+                  <div class="space-y-1.5 rounded-xl border border-white/10 bg-black/40 p-3 font-mono text-[11px]">
+                    <div class="flex justify-between">
+                      <span class="text-zinc-500">Name:</span>
+                      <span class="font-semibold text-zinc-200">Nikhil</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-zinc-500">Class:</span>
+                      <span class="font-semibold text-zinc-200">10th Class (CBSE)</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-zinc-500">Role:</span>
+                      <span class="font-semibold text-emerald-400">New Developer</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-zinc-500">Brand:</span>
+                      <span class="font-semibold text-indigo-300">NAX</span>
+                    </div>
+                  </div>
+
+                  <p class="mt-2 text-center font-mono text-[10px] text-zinc-500">
+                    Tap to flip · Drag to swing
+                  </p>
+                </div>
+
+                <!-- BACK OF ID CARD -->
+                <div class="id-face id-back glass-card flex flex-col justify-between border border-emerald-500/30 p-5">
+                  <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                    <span class="font-mono text-xs font-bold tracking-widest text-emerald-400">VERIFIED CREATOR</span>
+                    <span class="font-mono text-[10px] text-zinc-400">2026</span>
+                  </div>
+
+                  <div class="my-auto space-y-3 text-left">
+                    <div class="rounded-xl border border-white/10 bg-white/5 p-3">
+                      <p class="font-mono text-[10px] uppercase text-zinc-400">Focus & Mission</p>
+                      <p class="mt-1 text-xs leading-relaxed text-zinc-200">
+                        Balancing Class 10 CBSE studies with modern web development—building responsive sites, interactive UIs, and digital tools under NAX.
+                      </p>
+                    </div>
+
+                    <div class="space-y-1.5 rounded-xl border border-white/10 bg-black/40 p-3 font-mono text-[11px]">
+                      <p class="text-zinc-400">WhatsApp: <span class="text-white">9030393204</span></p>
+                      <p class="text-zinc-400">Insta: <span class="text-pink-300">@mr_nikku_vr_46</span></p>
+                      <p class="truncate text-zinc-400">Gmail: <span class="text-sky-300">nikhilnikhil1873@gmail.com</span></p>
+                    </div>
+                  </div>
+
+                  <!-- Stylized Barcode -->
+                  <div class="pt-2 text-center">
+                    <div class="mx-auto flex h-7 w-44 items-center justify-between opacity-75">
+                      <span class="h-full w-1 bg-white"></span>
+                      <span class="h-full w-0.5 bg-white"></span>
+                      <span class="h-full w-1.5 bg-white"></span>
+                      <span class="h-full w-0.5 bg-white"></span>
+                      <span class="h-full w-1 bg-white"></span>
+                      <span class="h-full w-2 bg-white"></span>
+                      <span class="h-full w-0.5 bg-white"></span>
+                      <span class="h-full w-1 bg-white"></span>
+                      <span class="h-full w-1.5 bg-white"></span>
+                      <span class="h-full w-0.5 bg-white"></span>
+                      <span class="h-full w-1 bg-white"></span>
+                      <span class="h-full w-0.5 bg-white"></span>
+                    </div>
+                    <p class="mt-1 font-mono text-[10px] tracking-[0.25em] text-zinc-400">NAX-NIKHIL-10CBSE</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT MYSELF SECTION -->
+  <section id="about" class="py-16 sm:py-20">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="glass-card rounded-3xl p-6 sm:p-10">
+        <div class="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-[0.25em] text-indigo-400">GET TO KNOW ME</p>
+            <h2 class="mt-1 font-display text-3xl font-extrabold text-white sm:text-4xl">About Myself</h2>
+          </div>
+          <button onclick="openInfoModal('resume')" class="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-500 active:scale-95">
+            <svg class="h-4 w-4 fill-none stroke-current stroke-2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Student Profile Card
+          </button>
+        </div>
+
+        <div class="mt-6 grid gap-6 text-sm leading-relaxed text-zinc-300 sm:text-base md:grid-cols-2">
+          <p>
+            Hi, I’m <span class="font-semibold text-white">Nikhil</span>—a <span class="font-semibold text-indigo-300">Class 10 CBSE student</span> and a passionate <span class="font-semibold text-white">New Developer</span> building under my brand <span class="font-semibold text-indigo-400">NAX</span>. While studying my core Class 10 subjects, I spend my free time exploring how websites work, designing dark-mode interfaces, and writing clean code right from my device.
+          </p>
+          <p>
+            I love turning ideas into interactive web pages that look sharp on both mobile screens and desktops. Every project I build teaches me something new—from responsive layouts and smooth animations to hosting live sites on GitHub. My goal is to keep learning fast, create useful digital tools, and grow <span class="font-semibold text-white">NAX</span> into a standout creative tech brand.
+          </p>
+        </div>
+
+        <!-- 3 Quick Stats -->
+        <div class="mt-8 grid grid-cols-3 gap-3 sm:gap-5">
+          <div onclick="openInfoModal('stat_class')" class="cursor-pointer rounded-2xl border border-white/10 bg-black/40 p-4 text-center transition hover:border-indigo-500/40">
+            <p class="font-display text-2xl font-extrabold text-white sm:text-3xl">10th</p>
+            <p class="mt-1 font-mono text-[11px] text-zinc-400">CBSE Student</p>
+          </div>
+          <div onclick="openInfoModal('stat_brand')" class="cursor-pointer rounded-2xl border border-white/10 bg-black/40 p-4 text-center transition hover:border-indigo-500/40">
+            <p class="font-display text-2xl font-extrabold text-indigo-400 sm:text-3xl">NAX</p>
+            <p class="mt-1 font-mono text-[11px] text-zinc-400">Personal Brand</p>
+          </div>
+          <div onclick="openInfoModal('stat_focus')" class="cursor-pointer rounded-2xl border border-white/10 bg-black/40 p-4 text-center transition hover:border-indigo-500/40">
+            <p class="font-display text-2xl font-extrabold text-emerald-400 sm:text-3xl">100%</p>
+            <p class="mt-1 font-mono text-[11px] text-zinc-400">Curiosity & Code</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PORTFOLIO SHOWCASE (PROJECTS / MILESTONES / TECH STACK) -->
+  <section id="showcase" class="py-16 sm:py-20">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="text-center">
+        <p class="font-mono text-xs uppercase tracking-[0.25em] text-indigo-400">INTERACTIVE EXPLORER</p>
+        <h2 class="mt-2 font-display text-3xl font-extrabold text-white sm:text-5xl">Portfolio Showcase</h2>
+        <p class="mx-auto mt-2 max-w-lg text-xs text-zinc-400 sm:text-sm">
+          Tap any card or tech icon below to inspect full details.
+        </p>
+
+        <!-- Tab Buttons -->
+        <div class="mt-7 inline-flex rounded-2xl border border-white/10 bg-zinc-900/80 p-1.5">
+          <button id="tab-projects" onclick="switchTab('projects')" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white transition">
+            Projects
+          </button>
+          <button id="tab-milestones" onclick="switchTab('milestones')" class="rounded-xl px-4 py-2 text-xs font-bold text-zinc-400 transition hover:text-white">
+            Milestones
+          </button>
+          <button id="tab-stack" onclick="switchTab('stack')" class="rounded-xl px-4 py-2 text-xs font-bold text-zinc-400 transition hover:text-white">
+            Tech Stack
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: PROJECTS -->
+      <div id="panel-projects" class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <!-- Project 1 -->
+        <div onclick="openInfoModal('proj_nax')" class="glass-card cursor-pointer rounded-2xl p-6">
+          <div class="flex items-center justify-between">
+            <span class="rounded-lg bg-indigo-500/15 px-2.5 py-1 font-mono text-[11px] font-semibold text-indigo-300">FEATURED</span>
+            <span class="font-mono text-xs text-zinc-500">Tap for info →</span>
+          </div>
+          <h3 class="mt-4 font-display text-xl font-bold text-white">NAX Developer Portfolio</h3>
+          <p class="mt-2 text-xs leading-relaxed text-zinc-400">
+            Dark-mode personal showcase with an interactive physics lanyard ID badge, live clock, and modal info explorer.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-1.5 font-mono text-[10px] text-zinc-300">
+            <span class="rounded bg-white/5 px-2 py-0.5">HTML5</span>
+            <span class="rounded bg-white/5 px-2 py-0.5">Tailwind CSS</span>
+            <span class="rounded bg-white/5 px-2 py-0.5">JavaScript</span>
+          </div>
+        </div>
+
+        <!-- Project 2 -->
+        <div onclick="openInfoModal('proj_hub')" class="glass-card cursor-pointer rounded-2xl p-6">
+          <div class="flex items-center justify-between">
+            <span class="rounded-lg bg-emerald-500/15 px-2.5 py-1 font-mono text-[11px] font-semibold text-emerald-300">WEB APP</span>
+            <span class="font-mono text-xs text-zinc-500">Tap for info →</span>
+          </div>
+          <h3 class="mt-4 font-display text-xl font-bold text-white">Nikhil-Hub Web Space</h3>
+          <p class="mt-2 text-xs leading-relaxed text-zinc-400">
+            Mobile-first GitHub Pages hub built to test creative web layouts, clean UI cards, and responsive navigation.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-1.5 font-mono text-[10px] text-zinc-300">
+            <span class="rounded bg-white/5 px-2 py-0.5">GitHub Pages</span>
+            <span class="rounded bg-white/5 px-2 py-0.5">Responsive UI</span>
+          </div>
+        </div>
+
+        <!-- Project 3 -->
+        <div onclick="openInfoModal('proj_study')" class="glass-card cursor-pointer rounded-2xl p-6">
+          <div class="flex items-center justify-between">
+            <span class="rounded-lg bg-sky-500/15 px-2.5 py-1 font-mono text-[11px] font-semibold text-sky-300">CONCEPT</span>
+            <span class="font-mono text-xs text-zinc-500">Tap for info →</span>
+          </div>
+          <h3 class="mt-4 font-display text-xl font-bold text-white">CBSE 10th Focus Timer</h3>
+          <p class="mt-2 text-xs leading-relaxed text-zinc-400">
+            Minimalist dark study timer and daily revision tracker crafted for Class 10 board exam preparation.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-1.5 font-mono text-[10px] text-zinc-300">
+            <span class="rounded bg-white/5 px-2 py-0.5">JS Logic</span>
+            <span class="rounded bg-white/5 px-2 py-0.5">LocalStorage</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: MILESTONES -->
+      <div id="panel-milestones" class="mt-10 hidden grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div onclick="openInfoModal('mile_1')" class="glass-card cursor-pointer rounded-2xl p-6">
+          <p class="font-mono text-xs text-indigo-400">MILESTONE 01</p>
+          <h3 class="mt-2 font-display text-lg font-bold text-white">Launched Brand NAX</h3>
+          <p class="mt-2 text-xs leading-relaxed text-zinc-400">
+            Established NAX as my personal creator and web development identity in 2026.
+          </p>
+        </div>
+        <div onclick="openInfoModal('mile_2')" class="glass-card cursor-pointer rounded-2xl p-6">
+          <p class="font-mono text-xs text-emerald-400">MILESTONE 02</p>
+          <h3 class="mt-2 font-display text-lg font-bold text-white">GitHub Live Deployments</h3>
+          <p class="mt-2 text-xs leading-relaxed text-zinc-400">
+            Published custom web projects on GitHub under @nikkuanu and deployed live pages.
+          </p>
+        </div>
+        <div onclick="openInfoModal('mile_3')" class="glass-card cursor-pointer rounded-2xl p-6">
+          <p class="font-mono text-xs text-sky-400">MILESTONE 03</p>
+          <h3 class="mt-2 font-display text-lg font-bold text-white">Class 10 CBSE Tech Journey</h3>
+          <p class="mt-2 text-xs leading-relaxed text-zinc-400">
+            Combining academic discipline with self-taught frontend coding and UI design.
+          </p>
+        </div>
+      </div>
+
+      <!-- TAB 3: TECH STACK (Every icon shows info on tap!) -->
+      <div id="panel-stack" class="mt-10 hidden grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <button onclick="openInfoModal('html')" class="glass-card flex flex-col items-center justify-center rounded-2xl p-6 text-center">
+          <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-500/15 text-orange-400">
+            <svg class="h-6 w-6 fill-current" viewBox="0 0 24 24"><path d="M1.5 0h21l-1.91 21.563L11.977 24l-8.564-2.438L1.5 0zm7.031 9.75l-.232-2.718 10.059.003.23-2.622L5.412 4.41l.698 8.01h9.126l-.326 3.426-2.91.804-2.955-.81-.188-2.11H6.248l.33 4.171L12 19.351l5.379-1.443.744-8.157H8.531z"/></svg>
+          </div>
+          <span class="mt-3 font-mono text-xs font-bold text-white">HTML5</span>
+          <span class="mt-1 text-[10px] text-zinc-500">Tap for details</span>
+        </button>
+
+        <button onclick="openInfoModal('css')" class="glass-card flex flex-col items-center justify-center rounded-2xl p-6 text-center">
+          <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400">
+            <svg class="h-6 w-6 fill-current" viewBox="0 0 24 24"><path d="M1.5 0h21l-1.91 21.563L11.977 24l-8.565-2.438L1.5 0zm17.09 4.413L5.41 4.41l.213 2.622 10.125.002-.255 2.716h-6.64l.24 2.573h6.182l-.366 3.523-2.91.804-2.956-.81-.188-2.11h-2.61l.29 3.855L12 19.288l5.373-1.53L18.59 4.414z"/></svg>
+          </div>
+          <span class="mt-3 font-mono text-xs font-bold text-white">CSS3</span>
+          <span class="mt-1 text-[10px] text-zinc-500">Tap for details</span>
+        </button>
+
+        <button onclick="openInfoModal('js')" class="glass-card flex flex-col items-center justify-center rounded-2xl p-6 text-center">
+          <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-yellow-500/15 text-yellow-400">
+            <svg class="h-6 w-6 fill-current" viewBox="0 0 24 24"><path d="M0 0h24v24H0V0zm22.034 18.276c-.175-1.095-.888-2.015-3.003-2.873-.736-.345-1.554-.585-1.797-1.14-.091-.33-.105-.51-.046-.705.15-.646.915-.84 1.515-.66.39.12.75.42.976.9 1.034-.676 1.034-.676 1.755-1.125-.27-.42-.404-.601-.586-.78-.63-.705-1.469-1.065-2.834-1.034l-.705.089c-.676.165-1.32.525-1.71 1.005-1.14 1.291-.811 3.541.569 4.471 1.365 1.02 3.361 1.244 3.616 2.205.24 1.17-.87 1.545-1.966 1.41-.811-.18-1.26-.586-1.755-1.336l-1.83 1.051c.21.48.45.689.81 1.109 1.74 1.756 6.09 1.666 6.871-1.004.029-.09.24-.705.074-1.65l.046.067zm-8.983-7.245h-2.248c0 1.938-.009 3.864-.009 5.805 0 1.232.063 2.363-.138 2.711-.33.689-1.18.601-1.566.48-.396-.196-.597-.466-.83-.855-.063-.105-.11-.196-.127-.196l-1.825 1.125c.305.63.75 1.172 1.324 1.517.855.51 2.004.675 3.207.405.783-.226 1.458-.691 1.811-1.411.51-.93.402-2.07.397-3.346.012-2.054 0-4.109 0-6.179l.004-.056z"/></svg>
+          </div>
+          <span class="mt-3 font-mono text-xs font-bold text-white">JavaScript</span>
+          <span class="mt-1 text-[10px] text-zinc-500">Tap for details</span>
+        </button>
+
+        <button onclick="openInfoModal('github_skill')" class="glass-card flex flex-col items-center justify-center rounded-2xl p-6 text-center">
+          <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-white/10 text-white">
+            <svg class="h-6 w-6 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          </div>
+          <span class="mt-3 font-mono text-xs font-bold text-white">GitHub</span>
+          <span class="mt-1 text-[10px] text-zinc-500">Tap for details</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT & DIRECT WHATSAPP MESSAGE SECTION -->
+  <section id="contact" class="py-16 sm:py-24">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="grid gap-8 lg:grid-cols-12">
+        <!-- Left Direct Contact Cards -->
+        <div class="space-y-4 lg:col-span-5">
+          <p class="font-mono text-xs uppercase tracking-[0.25em] text-indigo-400">CONNECT WITH NIKHIL</p>
+          <h2 class="font-display text-3xl font-extrabold text-white sm:text-4xl">Let’s Build Something Cool</h2>
+          <p class="text-sm text-zinc-400">
+            Tap any contact card below to view full details, copy handles, or message directly.
+          </p>
+
+          <!-- WhatsApp Card -->
+          <div onclick="openInfoModal('whatsapp')" class="glass-card flex cursor-pointer items-center gap-4 rounded-2xl p-4">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
+              <svg class="h-6 w-6 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zM12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.978-1.418A9.955 9.955 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2z"/></svg>
+            </div>
+            <div>
+              <p class="font-mono text-xs text-emerald-400">WhatsApp</p>
+              <p class="text-sm font-bold text-white">+91 9030393204</p>
+            </div>
+          </div>
+
+          <!-- Instagram Card -->
+          <div onclick="openInfoModal('instagram')" class="glass-card flex cursor-pointer items-center gap-4 rounded-2xl p-4">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-pink-500/15 text-pink-400">
+              <svg class="h-6 w-6 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            </div>
+            <div>
+              <p class="font-mono text-xs text-pink-400">Instagram</p>
+              <p class="text-sm font-bold text-white">@mr_nikku_vr_46</p>
+            </div>
+          </div>
+
+          <!-- Gmail Card -->
+          <div onclick="openInfoModal('gmail')" class="glass-card flex cursor-pointer items-center gap-4 rounded-2xl p-4">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400">
+              <svg class="h-6 w-6 fill-current" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+            </div>
+            <div class="min-w-0">
+              <p class="font-mono text-xs text-sky-400">Gmail</p>
+              <p class="truncate text-sm font-bold text-white">nikhilnikhil1873@gmail.com</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Direct WhatsApp Message Form -->
+        <div class="lg:col-span-7">
+          <form onsubmit="sendWhatsAppMessage(event)" class="glass-card rounded-3xl p-6 sm:p-8">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display text-2xl font-bold text-white">Send Direct Message</h3>
+              <span class="rounded-full bg-emerald-500/15 px-3 py-1 font-mono text-[11px] text-emerald-300">Instant WhatsApp</span>
+            </div>
+            <p class="mt-1 text-xs text-zinc-400">
+              Type your name and message below—it opens directly in Nikhil’s WhatsApp chat.
+            </p>
+
+            <div class="mt-6 space-y-4">
+              <div>
+                <label class="mb-1.5 block font-mono text-xs text-zinc-400">Your Name</label>
+                <input
+                  id="wa-name"
+                  type="text"
+                  required
+                  placeholder="Enter your name"
+                  class="w-full rounded-xl border border-white/10 bg-black/50 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-indigo-500 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label class="mb-1.5 block font-mono text-xs text-zinc-400">Your Message</label>
+                <textarea
+                  id="wa-msg"
+                  rows="4"
+                  required
+                  placeholder="Hi Nikhil! Loved your NAX portfolio website..."
+                  class="w-full rounded-xl border border-white/10 bg-black/50 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:border-indigo-500 focus:outline-none"
+                ></textarea>
+              </div>
+
+              <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-6 py-3.5 text-sm font-bold text-zinc-950 shadow-lg shadow-emerald-500/25 transition hover:brightness-110 active:scale-[0.99]">
+                <svg class="h-5 w-5 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zM12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.978-1.418A9.955 9.955 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2z"/></svg>
+                Send via WhatsApp
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-white/10 py-8 text-center">
+    <div class="mx-auto max-w-6xl px-4">
+      <div class="mb-4 flex justify-center gap-4">
+        <button onclick="openInfoModal('whatsapp')" aria-label="WhatsApp" class="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-emerald-400 transition hover:bg-emerald-500/20">
+          <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zM12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.978-1.418A9.955 9.955 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2z"/></svg>
+        </button>
+        <button onclick="openInfoModal('instagram')" aria-label="Instagram" class="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-pink-400 transition hover:bg-pink-500/20">
+          <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        </button>
+        <button onclick="openInfoModal('gmail')" aria-label="Gmail" class="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-sky-400 transition hover:bg-sky-500/20">
+          <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        </button>
+        <button onclick="openInfoModal('github')" aria-label="GitHub" class="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-zinc-200 transition hover:bg-white/15">
+          <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        </button>
+      </div>
+      <p class="font-mono text-xs text-zinc-500">
+        © 2026 <span class="text-zinc-300">NIKHIL · NAX</span>. Crafted with code & curiosity.
+      </p>
+    </div>
+  </footer>
+
+  <!-- INTERACTIVE INFO MODAL (Opens when tapping ANY icon or card) -->
+  <div id="info-modal" onclick="closeInfoModal(event)" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 px-4 backdrop-blur-md">
+    <div onclick="event.stopPropagation()" class="glass-card w-full max-w-md rounded-3xl border border-indigo-500/30 p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span id="modal-badge" class="rounded-full bg-indigo-500/20 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-indigo-300">INFO</span>
+          <h3 id="modal-title" class="mt-2 font-display text-2xl font-extrabold text-white">Title</h3>
+        </div>
+        <button onclick="closeInfoModal()" class="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-zinc-300 hover:bg-white/20">
+          ✕
+        </button>
+      </div>
+
+      <p id="modal-desc" class="mt-3 text-sm leading-relaxed text-zinc-300">
+        Description text goes here.
+      </p>
+
+      <div id="modal-meta" class="mt-4 rounded-xl border border-white/10 bg-black/50 p-3 font-mono text-xs text-indigo-300">
+        Metadata
+      </div>
+
+      <div class="mt-5 flex flex-wrap gap-2.5">
+        <a id="modal-link" href="#" target="_blank" rel="noopener" class="hidden flex-1 items-center justify-center rounded-xl bg-indigo-600 px-4 py-2.5 text-center text-xs font-bold text-white transition hover:bg-indigo-500">
+          Open Link
+        </a>
+        <button id="modal-copy" onclick="copyModalValue()" class="hidden flex-1 items-center justify-center rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-bold text-zinc-200 transition hover:bg-white/10">
+          Copy Info
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 1. Intro Screen Animation
+    window.addEventListener('DOMContentLoaded', () => {
+      const bar = document.getElementById('intro-bar');
+      const loader = document.getElementById('intro-loader');
+      setTimeout(() => { bar.style.width = '100%'; }, 80);
+      setTimeout(() => { loader.classList.add('hidden-loader'); }, 1350);
+    });
+
+    // 2. Live IST Clock
+    function updateClock() {
+      const now = new Date();
+      const options = {
+        timeZone: 'Asia/Kolkata',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true,
+      };
+      document.getElementById('live-clock').textContent = now.toLocaleTimeString('en-IN', options) + ' IST';
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // 3. ID Card Flip & Drag Physics
+    let isFlipped = false;
+    let isDragging = false;
+    let startX = 0;
+
+    function flipIdCard() {
+      if (Math.abs(currentRotation) > 4) return; // avoid flip if user just dragged
+      isFlipped = !isFlipped;
+      document.getElementById('id-card-inner').classList.toggle('is-flipped', isFlipped);
+    }
+
+    const lanyardRig = document.getElementById('lanyard-rig');
+    let currentRotation = 0;
+
+    lanyardRig.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      startX = e.clientX;
+      lanyardRig.classList.remove('lanyard-idle');
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const deltaX = e.clientX - startX;
+      currentRotation = Math.max(-22, Math.min(22, deltaX * 0.18));
+      lanyardRig.style.transform = `rotate(${currentRotation}deg)`;
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!isDragging) return;
+      isDragging = false;
+      lanyardRig.style.transition = 'transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)';
+      lanyardRig.style.transform = 'rotate(0deg)';
+      setTimeout(() => {
+        currentRotation = 0;
+        lanyardRig.style.transition = '';
+        lanyardRig.classList.add('lanyard-idle');
+      }, 600);
+    });
+
+    // 4. Showcase Tabs
+    function switchTab(tab) {
+      const tabs = ['projects', 'milestones', 'stack'];
+      tabs.forEach((t) => {
+        const btn = document.getElementById('tab-' + t);
+        const panel = document.getElementById('panel-' + t);
+        if (t === tab) {
+          btn.className = 'rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white transition';
+          panel.classList.remove('hidden');
+        } else {
+          btn.className = 'rounded-xl px-4 py-2 text-xs font-bold text-zinc-400 transition hover:text-white';
+          panel.classList.add('hidden');
+        }
+      });
+    }
+
+    // 5. WhatsApp Direct Message Sender
+    function sendWhatsAppMessage(e) {
+      e.preventDefault();
+      const name = document.getElementById('wa-name').value.trim();
+      const msg = document.getElementById('wa-msg').value.trim();
+      const fullText = `Hi Nikhil (NAX), I'm ${name}.\n\n${msg}`;
+      const url = `https://wa.me/919030393204?text=${encodeURIComponent(fullText)}`;
+      window.open(url, '_blank');
+    }
+
+    // 6. Universal Info Modal Data (Every icon/card displays detailed info!)
+    const infoDatabase = {
+      whatsapp: {
+        badge: 'DIRECT CHAT',
+        title: 'WhatsApp · Nikhil',
+        desc: 'Connect directly with Nikhil on WhatsApp for website ideas, collaborations, or feedback on NAX projects.',
+        meta: '+91 9030393204',
+        link: 'https://wa.me/919030393204',
+        linkText: 'Chat on WhatsApp',
+        copyValue: '9030393204',
+      },
+      instagram: {
+        badge: 'SOCIAL PROFILE',
+        title: 'Instagram · @mr_nikku_vr_46',
+        desc: 'Follow Nikhil on Instagram for creative edits, updates on new web builds, and behind-the-scenes NAX progress.',
+        meta: 'Handle: @mr_nikku_vr_46',
+        link: 'https://instagram.com/mr_nikku_vr_46',
+        linkText: 'Open Instagram',
+        copyValue: 'mr_nikku_vr_46',
+      },
+      gmail: {
+        badge: 'EMAIL CONTACT',
+        title: 'Gmail · Nikhil',
+        desc: 'Send an email anytime for project inquiries, school tech collaborations, or creative discussions.',
+        meta: 'nikhilnikhil1873@gmail.com',
+        link: 'mailto:nikhilnikhil1873@gmail.com',
+        linkText: 'Send Email',
+        copyValue: 'nikhilnikhil1873@gmail.com',
+      },
+      github: {
+        badge: 'CODE REPOSITORY',
+        title: 'GitHub · nikkuanu',
+        desc: 'Explore Nikhil’s repositories, live GitHub Pages deployments, and frontend experiments.',
+        meta: 'github.com/nikkuanu',
+        link: 'https://github.com/nikkuanu',
+        linkText: 'Visit GitHub',
+        copyValue: 'https://github.com/nikkuanu',
+      },
+      html: {
+        badge: 'CORE SKILL',
+        title: 'HTML5 Structure',
+        desc: 'Semantic page architecture, clean accessible sections, SEO-friendly tags, and structured web layouts.',
+        meta: 'Used in all NAX web projects',
+      },
+      css: {
+        badge: 'STYLING & UI',
+        title: 'CSS3 & Tailwind CSS',
+        desc: 'Modern dark-mode styling, glassmorphism cards, responsive mobile grids, and smooth micro-animations.',
+        meta: 'Mobile-first responsive design',
+      },
+      js: {
+        badge: 'INTERACTIVITY',
+        title: 'JavaScript (ES6+)',
+        desc: 'Powers live IST clocks, physics-based lanyard card dragging, modal info cards, and direct WhatsApp messaging.',
+        meta: 'Dynamic DOM & event logic',
+      },
+      webdesign: {
+        badge: 'DESIGN FOCUS',
+        title: 'Dark Studio Web Aesthetic',
+        desc: 'High-contrast typography, spotlight portrait blending, and tactile UI components crafted to feel alive.',
+        meta: 'Brand Style: NAX',
+      },
+      github_skill: {
+        badge: 'HOSTING',
+        title: 'GitHub & GitHub Pages',
+        desc: 'Version control and instant zero-cost cloud hosting for live websites directly from GitHub repositories.',
+        meta: 'Repo: nikkuanu/Nikhil-hub',
+      },
+      resume: {
+        badge: 'STUDENT DEVELOPER',
+        title: 'Nikhil · Class 10 CBSE',
+        desc: '10th Grade CBSE student passionate about frontend development, modern UI design, and building web projects under brand NAX.',
+        meta: 'Status: Learning & Building Daily',
+      },
+      stat_class: {
+        badge: 'EDUCATION',
+        title: 'Class 10 · CBSE Board',
+        desc: 'Currently completing Class 10 CBSE coursework while developing practical coding and web design skills.',
+        meta: 'Academic Year 2026',
+      },
+      stat_brand: {
+        badge: 'IDENTITY',
+        title: 'Brand NAX',
+        desc: 'NAX represents Nikhil’s personal creative and developer identity—focused on sleek, modern web experiences.',
+        meta: 'Founder: Nikhil',
+      },
+      stat_focus: {
+        badge: 'MINDSET',
+        title: '100% Hands-On Building',
+        desc: 'Every component on this website was crafted to be interactive, fast, and ready for mobile and desktop users.',
+        meta: 'Zero templates · Custom built',
+      },
+      proj_nax: {
+        badge: 'PROJECT 01',
+        title: 'NAX Developer Portfolio',
+        desc: 'A custom dark-themed personal portfolio featuring an animated welcome intro, spotlight portrait, draggable 3D lanyard ID pass, and interactive info modals.',
+        meta: 'Stack: HTML5 · Tailwind CSS · Vanilla JS',
+      },
+      proj_hub: {
+        badge: 'PROJECT 02',
+        title: 'Nikhil-Hub Web Space',
+        desc: 'Personal GitHub repository and live deployment playground for testing mobile-friendly web pages and UI ideas.',
+        meta: 'Hosted on GitHub Pages (@nikkuanu)',
+        link: 'https://github.com/nikkuanu/Nikhil-hub',
+        linkText: 'View Repo',
+      },
+      proj_study: {
+        badge: 'PROJECT 03',
+        title: 'CBSE 10th Focus Timer',
+        desc: 'A distraction-free dark study companion designed to help Class 10 students organize revision sessions and track daily goals.',
+        meta: 'Concept & UI Prototype by NAX',
+      },
+      mile_1: {
+        badge: '2026 MILESTONE',
+        title: 'Created Brand NAX',
+        desc: 'Started building a unified personal brand identity for web development and creative digital projects.',
+        meta: 'NAX · Nikhil',
+      },
+      mile_2: {
+        badge: '2026 MILESTONE',
+        title: 'Live on GitHub',
+        desc: 'Set up GitHub workflows and deployed live web pages under nikkuanu.',
+        meta: 'github.com/nikkuanu',
+      },
+      mile_3: {
+        badge: '2026 MILESTONE',
+        title: 'Frontend Web Craft',
+        desc: 'Mastered single-file responsive web apps with interactive animations, custom modals, and WhatsApp API integration.',
+        meta: 'New Developer Journey',
+      },
+    };
+
+    let currentCopyText = '';
+
+    function openInfoModal(key) {
+      const data = infoDatabase[key];
+      if (!data) return;
+
+      document.getElementById('modal-badge').textContent = data.badge;
+      document.getElementById('modal-title').textContent = data.title;
+      document.getElementById('modal-desc').textContent = data.desc;
+      document.getElementById('modal-meta').textContent = data.meta;
+
+      const linkBtn = document.getElementById('modal-link');
+      if (data.link) {
+        linkBtn.href = data.link;
+        linkBtn.textContent = data.linkText || 'Open';
+        linkBtn.classList.remove('hidden');
+        linkBtn.classList.add('flex');
+      } else {
+        linkBtn.classList.add('hidden');
+        linkBtn.classList.remove('flex');
+      }
+
+      const copyBtn = document.getElementById('modal-copy');
+      if (data.copyValue) {
+        currentCopyText = data.copyValue;
+        copyBtn.textContent = 'Copy';
+        copyBtn.classList.remove('hidden');
+        copyBtn.classList.add('flex');
+      } else {
+        copyBtn.classList.add('hidden');
+        copyBtn.classList.remove('flex');
+      }
+
+      const modal = document.getElementById('info-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeInfoModal() {
+      const modal = document.getElementById('info-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyModalValue() {
+      if (!currentCopyText) return;
+      navigator.clipboard.writeText(currentCopyText);
+      const copyBtn = document.getElementById('modal-copy');
+      copyBtn.textContent = 'Copied ✓';
+      setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1500);
+    }
+  </script>
+</body>
+</html>
